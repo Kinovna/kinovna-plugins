@@ -1,0 +1,20 @@
+[package]
+name = "kinovna-plugin-bugs"
+description = "Bug tracker plugin for Kinovna: bugs with status per platform (server, web, desktop, mobile, TV)"
+version = "1.4.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+kinovna-extensions.workspace = true
+kinovna-plugin-sdk.workspace = true
+
+serde.workspace = true
+serde_json.workspace = true
+time.workspace = true
+tokio.workspace = true
+uuid.workspace = true

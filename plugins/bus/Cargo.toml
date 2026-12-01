@@ -1,0 +1,33 @@
+[package]
+name = "kinovna-plugin-bus"
+description = "Universal local bus between Kinovna plugins: every plugin announces its services (download, search) in api.json and others find and call them without depending on each other"
+version = "1.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []
+# plugin that provides services (local API on 127.0.0.1 with a token)
+server = ["dep:kinovna-plugin-sdk", "dep:axum", "dep:rand", "dep:hex", "dep:tokio"]
+# plugin that looks up and calls other plugins' services
+client = ["dep:reqwest", "dep:tokio"]
+
+[dependencies]
+kinovna-extensions.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid = { workspace = true, features = ["serde"] }
+
+axum = { workspace = true, optional = true }
+hex = { workspace = true, optional = true }
+kinovna-plugin-sdk = { workspace = true, optional = true }
+rand = { workspace = true, optional = true }
+reqwest = { workspace = true, optional = true }
+tokio = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio.workspace = true

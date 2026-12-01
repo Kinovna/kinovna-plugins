@@ -1,0 +1,26 @@
+[package]
+name = "kinovna-plugin-csfd"
+description = "ČSFD plugin for Kinovna: ČSFD IDs from Wikidata and csfd.cz as a metadata source for titles TMDB and IMDb do not know"
+version = "1.1.1"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+kinovna-extensions.workspace = true
+kinovna-plugin-sdk.workspace = true
+
+reqwest.workspace = true
+scraper = "0.29.0"
+serde.workspace = true
+serde_json.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+wiremock.workspace = true

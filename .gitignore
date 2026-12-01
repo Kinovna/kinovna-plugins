@@ -1,0 +1,5 @@
+target/
+node_modules/
+# built plugin UIs (bundled into the package)
+plugins/*/ui/
+dist/

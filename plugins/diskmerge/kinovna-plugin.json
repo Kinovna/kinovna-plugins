@@ -1,0 +1,11 @@
+{
+  "id": "diskmerge",
+  "name": "Disk merge",
+  "version": "1.8.0",
+  "description": "Finds series and movies whose files are spread over several storage roots (e.g. some episodes on MEDIA0, others on MEDIA3) and merges each into one folder on one root with a click – one by one or in a batch. Nothing is overwritten: files whose name already exists in the target stay in place and are listed. Library paths follow the moved files automatically. Metadata of all copies can be compared side by side in a table. Admin notes (e.g. what to mux later) can be attached to titles from the comparison or kept on their own Notes page.",
+  "author": "Kinovna",
+  "homepage": "",
+  "protocol": 1,
+  "executable": "kinovna-plugin-diskmerge",
+  "permissions": ["library.read", "files.read", "files.write"]
+}

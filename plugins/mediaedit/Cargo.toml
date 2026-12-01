@@ -1,0 +1,24 @@
+[package]
+name = "kinovna-plugin-mediaedit"
+description = "Media editor plugin for Kinovna: edit tracks of MKV files (names, languages, flags), add and remove tracks, extract subtitles (MKVToolNix, installed on demand)"
+version = "1.4.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+kinovna-extensions.workspace = true
+kinovna-plugin-sdk.workspace = true
+kinovna-plugin-bus = { path = "../bus", features = ["server"] }
+
+hex.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha1 = "0.11"
+tokio.workspace = true
+tracing.workspace = true
+uuid.workspace = true

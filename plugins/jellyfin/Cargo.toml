@@ -1,0 +1,26 @@
+[package]
+name = "kinovna-plugin-jellyfin"
+description = "Jellyfin plugin for Kinovna: one-way import of the library, watched titles, playback positions and favorites"
+version = "1.2.5"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+kinovna-extensions.workspace = true
+kinovna-plugin-sdk.workspace = true
+
+futures-util.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+wiremock.workspace = true

@@ -1,0 +1,1571 @@
+{
+  "name": "Kinovna plugins",
+  "plugins": [
+    {
+      "id": "bugs",
+      "name": "Bugs & requests",
+      "description": "Tracker for Kinovna itself: bugs, new features and change requests with priority, version and the platforms they affect (server, web, desktop, Android, Android TV, iOS, tvOS, Tizen, webOS), votes and a conversation with mentions and images. Developers take items and track their status separately on each platform, including the version with the fix.",
+      "author": "Kinovna",
+      "homepage": "",
+      "permissions": [
+        "users.read",
+        "notifications"
+      ],
+      "versions": [
+        {
+          "version": "1.4.0",
+          "protocol": 1,
+          "notes": "Combined filters: status + Mine / Others / Assigned to me",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/bugs-v1.4.0/kinovna-plugin-bugs_1.4.0_linux_x86_64.zip",
+              "sha256": "bf99a9643ace1046b75d7418bf0e7c1d6999426829d59e3d769fb095e50a9fa3"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/bugs-v1.4.0/kinovna-plugin-bugs_1.4.0_windows_x86_64.zip",
+              "sha256": "244fafb337abb61cfcd4424e3f7bf1bc3ad09ae792c88d63c2d049519d03b336"
+            }
+          ]
+        },
+        {
+          "version": "1.3.2",
+          "protocol": 1,
+          "notes": "Page in the Extensions section",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/bugs-v1.3.2/kinovna-plugin-bugs_1.3.2_linux_x86_64.zip",
+              "sha256": "b35229b9aee91d2d8ad6ef10b391eafc4e386e4cfd16cc5f62b0f33b6cbd45e9"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/bugs-v1.3.2/kinovna-plugin-bugs_1.3.2_windows_x86_64.zip",
+              "sha256": "e27c43dab85c0663f50a1ac5cbb03fce41309fded9fa1ed3401094cca03af263"
+            }
+          ]
+        },
+        {
+          "version": "1.3.1",
+          "protocol": 1,
+          "notes": "Entry types (bug, feature, change), votes and sorting; full-width page",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/bugs-v1.3.1/kinovna-plugin-bugs_1.3.1_linux_x86_64.zip",
+              "sha256": "80f3acfe25a8868a342408bf0953c9c1e35c591d07ec1bf55c254d32d040cbf2"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/bugs-v1.3.1/kinovna-plugin-bugs_1.3.1_windows_x86_64.zip",
+              "sha256": "f4c8ba2ee5b233fd6f6593ca5e04d0d001d45ab9afe3a1976b2b534baf7db32d"
+            }
+          ]
+        },
+        {
+          "version": "1.3.0",
+          "protocol": 1,
+          "notes": "Entry types: bug, feature, change; votes and sorting",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/bugs-v1.3.0/kinovna-plugin-bugs_1.3.0_linux_x86_64.zip",
+              "sha256": "f9e915f8ab62128d751d7f3c0a5bff7ee15ee46817bef2f060e213da97480bd7"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/bugs-v1.3.0/kinovna-plugin-bugs_1.3.0_windows_x86_64.zip",
+              "sha256": "948a46c7e023a1b381a6415f7870908546e3dd9c1ee5e89e57572c3ed294fe3c"
+            }
+          ]
+        },
+        {
+          "version": "1.2.0",
+          "protocol": 1,
+          "notes": "Images in messages: paste from clipboard, drag and drop, file picker",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/bugs-v1.2.0/kinovna-plugin-bugs_1.2.0_linux_x86_64.zip",
+              "sha256": "3c72a6b974cc7ae055718340bf85244cfc9a7772fd5fce8419c423efeae7a213"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/bugs-v1.2.0/kinovna-plugin-bugs_1.2.0_windows_x86_64.zip",
+              "sha256": "0719f98cd488d34457c462f215852c0aa51f7b3187934f070bf8b4804cf9db2a"
+            }
+          ]
+        },
+        {
+          "version": "1.1.0",
+          "protocol": 1,
+          "notes": "Conversations: replies, @mentions, message editing, following, unread, incremental loading",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/bugs-v1.1.0/kinovna-plugin-bugs_1.1.0_linux_x86_64.zip",
+              "sha256": "5aabf6fe425e275af63dabfa1bec6db532fdf6eeed8e71df7c3e6713cc64a406"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/bugs-v1.1.0/kinovna-plugin-bugs_1.1.0_windows_x86_64.zip",
+              "sha256": "45772870d683d216e286a02036b62868c6dbb307da4a632ea8681f9977a10b5e"
+            }
+          ]
+        },
+        {
+          "version": "1.0.0",
+          "protocol": 1,
+          "notes": "New plugin: bug tracker with per-platform status",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/bugs-v1.0.0/kinovna-plugin-bugs_1.0.0_linux_x86_64.zip",
+              "sha256": "c0e2abce9a236e361db87dca96667d2e8700b1df4b2c6e3c681f70c9d8bf6ca1"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/bugs-v1.0.0/kinovna-plugin-bugs_1.0.0_windows_x86_64.zip",
+              "sha256": "a5b31dbb0b34adeae68154c8775e79740d28e80d30645e5786b19ccd6c608366"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "csfd",
+      "name": "ČSFD",
+      "description": "ČSFD for movies and series: every title links to its page on csfd.cz (IDs from Wikidata), and ČSFD is a metadata source for titles that TMDB and IMDb do not know: search, found files and adding a title, with Czech plots, posters, ratings, cast and episodes.",
+      "author": "Kinovna",
+      "homepage": "https://www.csfd.cz",
+      "permissions": [
+        "library.read",
+        "library.write",
+        "network"
+      ],
+      "versions": [
+        {
+          "version": "1.1.1",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/csfd-v1.1.1/kinovna-plugin-csfd_1.1.1_linux_x86_64.zip",
+              "sha256": "f9b11d073258bde135b8ba133e4091865d9602aa4b21e6feaa24cb46651f4ffc"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/csfd-v1.1.1/kinovna-plugin-csfd_1.1.1_windows_x86_64.zip",
+              "sha256": "9cef1a3cea85d68876f2e205bfd8da71200425291d9b33242cf18a4cfee90123"
+            }
+          ]
+        },
+        {
+          "version": "1.1.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/csfd-v1.1.0/kinovna-plugin-csfd_1.1.0_linux_x86_64.zip",
+              "sha256": "abea1977a15dffded299120b3513ddaa33cb3285205ddd4d623bb771994c1faf"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/csfd-v1.1.0/kinovna-plugin-csfd_1.1.0_windows_x86_64.zip",
+              "sha256": "3fec14fe656cae93a5cdf222f36bfe9e2e02b16fbf00c315fcd10e7b56cff5bb"
+            }
+          ]
+        },
+        {
+          "version": "1.0.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/csfd-v1.0.0/kinovna-plugin-csfd_1.0.0_linux_x86_64.zip",
+              "sha256": "e3f23dde7a091397ada7785028cfa52dea10e6223f38fa3192b00831157aa6aa"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/csfd-v1.0.0/kinovna-plugin-csfd_1.0.0_windows_x86_64.zip",
+              "sha256": "e3e16515c6f4b515842f0b97074253f19e40794e9c42b7b34781aa068b6b88ad"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diskmerge",
+      "name": "Disk merge",
+      "description": "Finds series and movies whose files are spread over several storage roots (e.g. some episodes on MEDIA0, others on MEDIA3) and merges each into one folder on one root with a click – one by one or in a batch. Nothing is overwritten: files whose name already exists in the target stay in place and are listed. Library paths follow the moved files automatically. Metadata of all copies can be compared side by side in a table. Admin notes (e.g. what to mux later) can be attached to titles from the comparison or kept on their own Notes page.",
+      "author": "Kinovna",
+      "homepage": "",
+      "permissions": [
+        "library.read",
+        "files.read",
+        "files.write"
+      ],
+      "versions": [
+        {
+          "version": "1.8.0",
+          "protocol": 1,
+          "notes": "Admin notes: Notes page in Administration and Add note in Metadata comparison (#43)",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.8.0/kinovna-plugin-diskmerge_1.8.0_linux_x86_64.zip",
+              "sha256": "24fd05fb3a4ce7da4337cb63651cdc2964fc59d2c2f58baedebbdcb3d2b19961"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.8.0/kinovna-plugin-diskmerge_1.8.0_windows_x86_64.zip",
+              "sha256": "0fd23ce112ddb1c625c7a447857ad76e7ddf15fef443e72ff71a3623c339d1e6"
+            }
+          ]
+        },
+        {
+          "version": "1.7.1",
+          "protocol": 1,
+          "notes": "Delete a copy directly from the metadata comparison table.",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.7.1/kinovna-plugin-diskmerge_1.7.1_linux_x86_64.zip",
+              "sha256": "6cae7a4d39dfb2ac74458dd5e1296789c1daef999d2406e9242c58ebfa631654"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.7.1/kinovna-plugin-diskmerge_1.7.1_windows_x86_64.zip",
+              "sha256": "3fa9eb9cf35ed633046dabe5622c02c89d482b5cf578e0fff1989ad25eebec8a"
+            }
+          ]
+        },
+        {
+          "version": "1.7.0",
+          "protocol": 1,
+          "notes": "Metadata comparison of all copies of a title in a table (size, resolution, HDR, codec, bitrate, audio, subtitles), per episode for series.",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.7.0/kinovna-plugin-diskmerge_1.7.0_linux_x86_64.zip",
+              "sha256": "0ea08ef983386b669e5480d5ed572e453e0d75615c7ea75d17d1833d028021d4"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.7.0/kinovna-plugin-diskmerge_1.7.0_windows_x86_64.zip",
+              "sha256": "07ab6d22482e0fbbf4af5a4821500e8bdf99483b3426045f2a7d0c0389451c8e"
+            }
+          ]
+        },
+        {
+          "version": "1.6.2",
+          "protocol": 1,
+          "notes": "Starsi ulozene hledani si velikosti souboru doplni samo, Smazat kopie funguje bez noveho hledani.",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.6.2/kinovna-plugin-diskmerge_1.6.2_linux_x86_64.zip",
+              "sha256": "7ec46a930fe4d634292743b5ede6cc82431e5c2e9f43f37da5431e948ee09c04"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.6.2/kinovna-plugin-diskmerge_1.6.2_windows_x86_64.zip",
+              "sha256": "0cbd26dd299c9519ed742f890379b4eda4a8ac3a95aa8b8d4be249fc4bb1951c"
+            }
+          ]
+        },
+        {
+          "version": "1.6.1",
+          "protocol": 1,
+          "notes": "Smazat kopie jen u jasnych pripadu: kazdy soubor mimo cil ma na cili kopii se stejnou velikosti. Po aktualizaci prohledejte knihovnu znovu.",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.6.1/kinovna-plugin-diskmerge_1.6.1_linux_x86_64.zip",
+              "sha256": "259c71eb00d6b485534e8f9f052fb131213fbe9b44addab0f159e59345ab97b0"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.6.1/kinovna-plugin-diskmerge_1.6.1_windows_x86_64.zip",
+              "sha256": "e5d89dbc6d435ac807e035ee1cc31841d10b80bca1498ec6d2257c9227d10d6d"
+            }
+          ]
+        },
+        {
+          "version": "1.6.0",
+          "protocol": 1,
+          "notes": "Hromadne Smazat kopie: u titulu, ktere cele lezi i na cilovem disku, smaze stejne velke kopie na ostatnich discich (overi velikosti). Filtr Jen kopie.",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.6.0/kinovna-plugin-diskmerge_1.6.0_linux_x86_64.zip",
+              "sha256": "81816a15ee99e6bc242be66d2c0bf9615f2ee482d0a5971d797ff88377cd7267"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.6.0/kinovna-plugin-diskmerge_1.6.0_windows_x86_64.zip",
+              "sha256": "3540811238b95a167df5e9076dc2a90593d7d6ff002bb4849fc974e9e3f4a8ce"
+            }
+          ]
+        },
+        {
+          "version": "1.5.0",
+          "protocol": 1,
+          "notes": "Delete a single file directly in the list",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.5.0/kinovna-plugin-diskmerge_1.5.0_linux_x86_64.zip",
+              "sha256": "6ff3fd66e055c222802b6c31e5c8bbc24aa33dae190af07ce251edc29299901f"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.5.0/kinovna-plugin-diskmerge_1.5.0_windows_x86_64.zip",
+              "sha256": "675bf61912beef45f1ea7583dc412bd357d2dd36b265aea748cab96210c1195f"
+            }
+          ]
+        },
+        {
+          "version": "1.4.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.4.0/kinovna-plugin-diskmerge_1.4.0_linux_x86_64.zip",
+              "sha256": "e30a77a9ff70f658821458be85ac2211914885f0552ecc5df8c9993c9835d7f1"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.4.0/kinovna-plugin-diskmerge_1.4.0_windows_x86_64.zip",
+              "sha256": "56a50e2bed8bdcca075dcc0e5ad165186b386be82ab3f386312c4a9a6f0e6138"
+            }
+          ]
+        },
+        {
+          "version": "1.3.0",
+          "protocol": 1,
+          "notes": "A source folder without videos is deleted after merging; Delete folder button",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.3.0/kinovna-plugin-diskmerge_1.3.0_linux_x86_64.zip",
+              "sha256": "6523ae254ad3fb6f7d31e4c8f1f7ffe39c147c7057f3df066a1c8f849900e57f"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.3.0/kinovna-plugin-diskmerge_1.3.0_windows_x86_64.zip",
+              "sha256": "1488412d89a19ac0a38127a8bfb4aa008863dcbb636280a63a19f407f55ae618"
+            }
+          ]
+        },
+        {
+          "version": "1.2.0",
+          "protocol": 1,
+          "notes": "Manual Done – remove from the list",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.2.0/kinovna-plugin-diskmerge_1.2.0_linux_x86_64.zip",
+              "sha256": "dafb06c9b9bc7cc70d1e78b16ea55e9004d6df92a98d0c85c8bc4233d5a5df5e"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.2.0/kinovna-plugin-diskmerge_1.2.0_windows_x86_64.zip",
+              "sha256": "55148cbf2a8a6de1cfab9629c72ee67c7903ad54e9054ffea9280cd43ee69631"
+            }
+          ]
+        },
+        {
+          "version": "1.1.0",
+          "protocol": 1,
+          "notes": "Leftovers after merging can be deleted; folders and files can be opened in Files",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.1.0/kinovna-plugin-diskmerge_1.1.0_linux_x86_64.zip",
+              "sha256": "09278c6c05a6356caae571691eb1f9617eb2881542851824fc8b77bfdf78d956"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.1.0/kinovna-plugin-diskmerge_1.1.0_windows_x86_64.zip",
+              "sha256": "4dd1ff6c7a694a238d57ccf114fa996bf9fcbbfdc11e585de4e4b42d220384e0"
+            }
+          ]
+        },
+        {
+          "version": "1.0.1",
+          "protocol": 1,
+          "notes": "Search results are saved and survive a server restart and a plugin update",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.0.1/kinovna-plugin-diskmerge_1.0.1_linux_x86_64.zip",
+              "sha256": "c99315f652523c210353df93ae8c841fec1d61f3c831cade6ed507add5196fff"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.0.1/kinovna-plugin-diskmerge_1.0.1_windows_x86_64.zip",
+              "sha256": "a5474a208d85b24b2ac4e1a6932a2b1d50b0027cdf68a2e02aabb17e958bbe1c"
+            }
+          ]
+        },
+        {
+          "version": "1.0.0",
+          "protocol": 1,
+          "notes": "New plugin: merge series and movies split across several disks (one by one or in bulk)",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.0.0/kinovna-plugin-diskmerge_1.0.0_linux_x86_64.zip",
+              "sha256": "2a0a50cd3c01b7699a10eb2ee712ce1941064af7610c8660031bc6d290bb810c"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/diskmerge-v1.0.0/kinovna-plugin-diskmerge_1.0.0_windows_x86_64.zip",
+              "sha256": "4acff5a0a3ca1083857faf7c882abf9bce2112078f1f4b11e8d49256e40d4f44"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "filemanager",
+      "name": "File manager",
+      "description": "Browse storage roots, preview files (text editor, images, media tracks and languages), create folders, rename, move, copy and delete files (also many at once), upload files and folders, extract ZIP, RAR and 7z archives (7-Zip), rename video files by metadata with name templates (release style, Plex/Jellyfin, Sonarr or custom) (library title, or the file name outside the library). Changes only in roots marked as writable; moving a library file updates the title version, deleting it removes the version from the title.",
+      "author": "Kinovna",
+      "homepage": "",
+      "permissions": [
+        "files.read",
+        "files.write",
+        "library.read",
+        "network"
+      ],
+      "versions": [
+        {
+          "version": "1.13.0",
+          "protocol": 1,
+          "notes": "Name templates for renaming by metadata: Release, Plex/Jellyfin and Sonarr presets or a custom template with tokens and preview.",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.13.0/kinovna-plugin-filemanager_1.13.0_linux_x86_64.zip",
+              "sha256": "0d1ac6e68b19cda57a74d4db8c42e2e23d9250899fb133f4c53be48a2ffc825c"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.13.0/kinovna-plugin-filemanager_1.13.0_windows_x86_64.zip",
+              "sha256": "ab4ed57bc9e74bcb8e8c9e19c157a4356204dcc2e04383fc29477379cf5e10ba"
+            }
+          ]
+        },
+        {
+          "version": "1.12.1",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.12.1/kinovna-plugin-filemanager_1.12.1_linux_x86_64.zip",
+              "sha256": "afd5c5cc04102831bc1c6303447e3522b3a4cdbf6dc596328f1898cb2e8598c6"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.12.1/kinovna-plugin-filemanager_1.12.1_windows_x86_64.zip",
+              "sha256": "74fd75b07bb04bfa4213190827fd9d62c6f45c6059a871a81c41d2a1bc3103db"
+            }
+          ]
+        },
+        {
+          "version": "1.12.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.12.0/kinovna-plugin-filemanager_1.12.0_linux_x86_64.zip",
+              "sha256": "abce591d075e3dd610ce30a9f68515a0df5b2a20390acb466cab8309c981bd05"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.12.0/kinovna-plugin-filemanager_1.12.0_windows_x86_64.zip",
+              "sha256": "a1ffa31690b6f1d92e6ad4df05eacb011bd91fe6f1e5b4661490e9fb96d50b19"
+            }
+          ]
+        },
+        {
+          "version": "1.11.1",
+          "protocol": 1,
+          "notes": "Media editing: search in the file picker (this folder / all storages); Files: shared search",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.11.1/kinovna-plugin-filemanager_1.11.1_linux_x86_64.zip",
+              "sha256": "639f938e14d4b92371acd1677057a76129d276a76004495275523500a6aabea5"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.11.1/kinovna-plugin-filemanager_1.11.1_windows_x86_64.zip",
+              "sha256": "d4d6e45900ad18b84ee4d89e9463d730c3ba7cbc2f554c36dd1c85a8782921a6"
+            }
+          ]
+        },
+        {
+          "version": "1.11.0",
+          "protocol": 1,
+          "notes": "Deleting a library file removes its version from the title (requires a newer server).",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.11.0/kinovna-plugin-filemanager_1.11.0_linux_x86_64.zip",
+              "sha256": "93d6f795ba6198ebad1737c966f5b96711c5079628ab0c37448d836fde4dca9e"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.11.0/kinovna-plugin-filemanager_1.11.0_windows_x86_64.zip",
+              "sha256": "cb72daa9eac5948f138db7b2ed43761b1b7754ab64fcdb49a0cda5a968d5e484"
+            }
+          ]
+        },
+        {
+          "version": "1.10.0",
+          "protocol": 1,
+          "notes": "Copy files and folders (single or selection)",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.10.0/kinovna-plugin-filemanager_1.10.0_linux_x86_64.zip",
+              "sha256": "f0c2e9167e844bb4b10d0116dc4718a1d5477e524545a79a66df167b4a23a7b6"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.10.0/kinovna-plugin-filemanager_1.10.0_windows_x86_64.zip",
+              "sha256": "b644800e37d7a1c1c62e75d98d228096eaf04aa6c26657108c3c9139d4418e18"
+            }
+          ]
+        },
+        {
+          "version": "1.9.0",
+          "protocol": 1,
+          "notes": "Media editing 1.0.0 (MKV tracks, MKVToolNix on demand); Files 1.9.0: Edit tracks",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.9.0/kinovna-plugin-filemanager_1.9.0_linux_x86_64.zip",
+              "sha256": "9ab1dc3579ed9745467f98c4f1d955eacfd033506c725226ce17b8e1cc5640c2"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.9.0/kinovna-plugin-filemanager_1.9.0_windows_x86_64.zip",
+              "sha256": "6e99d47a546bb2afcb65df0f6e3593ecd67f616b2d713e431631b97b130c626d"
+            }
+          ]
+        },
+        {
+          "version": "1.8.0",
+          "protocol": 1,
+          "notes": "Move dialog: new folder and search",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.8.0/kinovna-plugin-filemanager_1.8.0_linux_x86_64.zip",
+              "sha256": "e24a2f00d5dff81f9f2fad4a2373f4166024ba7563acf46818930ae31349c728"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.8.0/kinovna-plugin-filemanager_1.8.0_windows_x86_64.zip",
+              "sha256": "44d89e410b31d565e7f51d6ecc4a38e35297902b0de070d5d3b176daf5217a12"
+            }
+          ]
+        },
+        {
+          "version": "1.7.1",
+          "protocol": 1,
+          "notes": "Fix: the rename-by-metadata dialog looped",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.7.1/kinovna-plugin-filemanager_1.7.1_linux_x86_64.zip",
+              "sha256": "ac5356a756991b85d868d311ad1d508a50e327a3087144d4c93c09002d2f600a"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.7.1/kinovna-plugin-filemanager_1.7.1_windows_x86_64.zip",
+              "sha256": "00ffaaf1a621245b12bdb28312d880835b338f138d9b74e9a9e0c56044bb7dd5"
+            }
+          ]
+        },
+        {
+          "version": "1.7.0",
+          "protocol": 1,
+          "notes": "Rename by metadata also for videos outside the library (from the file and folder name)",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.7.0/kinovna-plugin-filemanager_1.7.0_linux_x86_64.zip",
+              "sha256": "5c78b037b326522cb9ad6fdaf5f8485592b91eb8adb1ad0c338e578470c709ec"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.7.0/kinovna-plugin-filemanager_1.7.0_windows_x86_64.zip",
+              "sha256": "9ee6fccf77032d366690591cb13794c2b4bdbcbe3349bef472d403b5f291c620"
+            }
+          ]
+        },
+        {
+          "version": "1.6.0",
+          "protocol": 1,
+          "notes": "Rename by metadata (release-style names)",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.6.0/kinovna-plugin-filemanager_1.6.0_linux_x86_64.zip",
+              "sha256": "234a95a55a40b47300b947906cfd2b83d9fee53bfd791b29f0b90f492cc9f633"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.6.0/kinovna-plugin-filemanager_1.6.0_windows_x86_64.zip",
+              "sha256": "d04074de91110dd31c65779d1b299cc3928910fab8672f11d2476706c3e58e97"
+            }
+          ]
+        },
+        {
+          "version": "1.5.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.5.0/kinovna-plugin-filemanager_1.5.0_linux_x86_64.zip",
+              "sha256": "4de200943786938876b6a5f01663177c48f86c995123e822bfd4c550244ba1d9"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.5.0/kinovna-plugin-filemanager_1.5.0_windows_x86_64.zip",
+              "sha256": "ca2bc181f529efcab3fac2f849ea6bfff8d7519283b51259d1125515621604c6"
+            }
+          ]
+        },
+        {
+          "version": "1.4.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.4.0/kinovna-plugin-filemanager_1.4.0_linux_x86_64.zip",
+              "sha256": "cf33c925b4b73c24329e9f58326f30b57f4b37a870721c062af7ed493a388c65"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.4.0/kinovna-plugin-filemanager_1.4.0_windows_x86_64.zip",
+              "sha256": "8fa420af1faea7fe9be4e89dcf3818363fbfd4e24f9d1391498d4edfeb50b8bf"
+            }
+          ]
+        },
+        {
+          "version": "1.3.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.3.0/kinovna-plugin-filemanager_1.3.0_linux_x86_64.zip",
+              "sha256": "97ab18fb359129a4d24eab83c284c94cf21e712675112f1585fc77a8abd61335"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.3.0/kinovna-plugin-filemanager_1.3.0_windows_x86_64.zip",
+              "sha256": "9f26fa144224a4a50f3df4472536d743e74bde2f539d21fe0c5a9e2f2721f0e6"
+            }
+          ]
+        },
+        {
+          "version": "1.2.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.2.0/kinovna-plugin-filemanager_1.2.0_linux_x86_64.zip",
+              "sha256": "ba7a94268dc855762735181b6d18dde34021894d1e3f3bc573f085c3d25f01aa"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.2.0/kinovna-plugin-filemanager_1.2.0_windows_x86_64.zip",
+              "sha256": "14b373ca55f10b16aa7da40f59a55eae72b570b4cfe82632e16b52d344097a30"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "histra",
+      "name": "Histra.net",
+      "description": "Track what you watch on histra.net: playback progress, watched titles, watchlist and lists in both directions. Also adds Histra IDs to your library.",
+      "author": "Kinovna",
+      "homepage": "https://histra.net",
+      "permissions": [
+        "library.read",
+        "library.write",
+        "lists",
+        "network"
+      ],
+      "versions": [
+        {
+          "version": "1.8.8",
+          "protocol": 1,
+          "notes": "Clearing progress also deletes the resume position on Histra",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.8.8/kinovna-plugin-histra_1.8.8_linux_x86_64.zip",
+              "sha256": "32ae8baf9141fc3972b41075eba029208fe2e3b4e1eb44a9cb30eeb3572fa702"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.8.8/kinovna-plugin-histra_1.8.8_windows_x86_64.zip",
+              "sha256": "67f235594678bebc3d21af63e8da08acc9c7678c28a8e5d2cdc3f605dfceb815"
+            }
+          ]
+        },
+        {
+          "version": "1.8.7",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.8.7/kinovna-plugin-histra_1.8.7_linux_x86_64.zip",
+              "sha256": "91651680b57c796e4018c112bedecc4dd7c5db8e0b6ec556425822f3458cbabe"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.8.7/kinovna-plugin-histra_1.8.7_windows_x86_64.zip",
+              "sha256": "94da5b17ab0ddb7e3053072b1e9281e7fb2511883e8200760d66595f226fed5e"
+            }
+          ]
+        },
+        {
+          "version": "1.8.6",
+          "protocol": 1,
+          "notes": "Favorites from histra.net sync into Kinovna Favorites (previously a separate Favorites list was created).",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.8.6/kinovna-plugin-histra_1.8.6_linux_x86_64.zip",
+              "sha256": "fc3b85992e3df6b55b5810c26691a9e9dfbd27fa7f589a9767439d3a39d4de76"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.8.6/kinovna-plugin-histra_1.8.6_windows_x86_64.zip",
+              "sha256": "1c15001df2dc412b5df378fd41b5bd5082f7aacd603b2a733fe3dc110f536ab8"
+            }
+          ]
+        },
+        {
+          "version": "1.8.5",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.8.5/kinovna-plugin-histra_1.8.5_linux_x86_64.zip",
+              "sha256": "edd82944c1a9ac19c0461722cb61a1c4ca0d9b76cb4e7a4261f93be95aa7d9fd"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.8.5/kinovna-plugin-histra_1.8.5_windows_x86_64.zip",
+              "sha256": "f561caf4673c5cb70a4ae6455031b52a9d3d203cd3e218488822f4785ee38428"
+            }
+          ]
+        },
+        {
+          "version": "1.8.4",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.8.4/kinovna-plugin-histra_1.8.4_linux_x86_64.zip",
+              "sha256": "1e04853011371229c556b63b87bad21f7b689f93d7e20552c7c55149e92b7476"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.8.4/kinovna-plugin-histra_1.8.4_windows_x86_64.zip",
+              "sha256": "57f1052f692a6d01949c6a4fd3a6d2de411da2e906750e676612717ea51d4498"
+            }
+          ]
+        },
+        {
+          "version": "1.8.3",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.8.3/kinovna-plugin-histra_1.8.3_linux_x86_64.zip",
+              "sha256": "5f19f9fcd6fb77021b51a8d2618bd4a84b457a9c1efe65ca037df0eb1df4269f"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.8.3/kinovna-plugin-histra_1.8.3_windows_x86_64.zip",
+              "sha256": "e388811b3b97d2c6843965106478137259493b551e05d0112dc58e101398b1c9"
+            }
+          ]
+        },
+        {
+          "version": "1.8.1",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.8.1/kinovna-plugin-histra_1.8.1_linux_x86_64.zip",
+              "sha256": "181f56acb579732d64557d248a2f051d522151f60b4b759179e551baec584e4e"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.8.1/kinovna-plugin-histra_1.8.1_windows_x86_64.zip",
+              "sha256": "0a4aaab0965337d203788bc989b08ac8c12263c9ec57182fa3513fa8954b9d36"
+            }
+          ]
+        },
+        {
+          "version": "1.8.0",
+          "protocol": 1,
+          "notes": "A title removed from continue watching on Histra also disappears from Continue watching in Kinovna",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.8.0/kinovna-plugin-histra_1.8.0_linux_x86_64.zip",
+              "sha256": "ae194b655d00287c6158225d78988ad072c0641b0dd5bfd024b349ab3dc2be38"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.8.0/kinovna-plugin-histra_1.8.0_windows_x86_64.zip",
+              "sha256": "44320b8735c330ffbc005548fbe1f9825ad356fe2cd0440325fb5d6ec4d94fcd"
+            }
+          ]
+        },
+        {
+          "version": "1.7.1",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.7.1/kinovna-plugin-histra_1.7.1_linux_x86_64.zip",
+              "sha256": "6dfc6cc9789b9bfe52d185902bfcfc4c44b0cfc6631a4257417695a00df1eb8d"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.7.1/kinovna-plugin-histra_1.7.1_windows_x86_64.zip",
+              "sha256": "0fc7e62f76df520c811c51e706a428b65efb959b723528197ee90916e0c8043a"
+            }
+          ]
+        },
+        {
+          "version": "1.7.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.7.0/kinovna-plugin-histra_1.7.0_linux_x86_64.zip",
+              "sha256": "f6a000e849d3f79ae90ab71b42d015163457abfed605dbbd39ab29f002887991"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.7.0/kinovna-plugin-histra_1.7.0_windows_x86_64.zip",
+              "sha256": "7a10dca22c4033ab34553cf94382d8b5be873d0e661b898b26db09c11bb2fbcf"
+            }
+          ]
+        },
+        {
+          "version": "1.6.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.6.0/kinovna-plugin-histra_1.6.0_linux_x86_64.zip",
+              "sha256": "462c3d9a20465609de6c2406ef5e34369aaffd4c90473b54be2e6cc98c7a8ea8"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.6.0/kinovna-plugin-histra_1.6.0_windows_x86_64.zip",
+              "sha256": "a3b97b90e8bb7d1205a2d9d793b396a0060bd3a81a23a703ec11352c2a9fcd2e"
+            }
+          ]
+        },
+        {
+          "version": "1.5.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.5.0/kinovna-plugin-histra_1.5.0_linux_x86_64.zip",
+              "sha256": "0fcc7e4b71e17cd83ce9ba0603e46f4a842c337b1a1565658f9661dc68ee1b3a"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/histra-v1.5.0/kinovna-plugin-histra_1.5.0_windows_x86_64.zip",
+              "sha256": "269cbdb55202a2549983ce1513ea608c889d5a2fe659dd6e952d1de20502eaf6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "imdb",
+      "name": "IMDb",
+      "description": "IMDb as a metadata source for movies and series: search and match titles that TMDB does not know, with Czech, Slovak and English titles, ratings, seasons and episodes from the official IMDb datasets (non-commercial use). With a free OMDb API key it also adds plots, posters and age ratings.",
+      "author": "Kinovna",
+      "homepage": "https://www.imdb.com",
+      "permissions": [
+        "network"
+      ],
+      "versions": [
+        {
+          "version": "1.1.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/imdb-v1.1.0/kinovna-plugin-imdb_1.1.0_linux_x86_64.zip",
+              "sha256": "ca322d644400e794e490b6d8aff43d5053e0077de921d669c6c4d5d89e49b0ec"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/imdb-v1.1.0/kinovna-plugin-imdb_1.1.0_windows_x86_64.zip",
+              "sha256": "0053a4cde1eb75d3ba3c1766d38a94523e6b2b07078422972c22b429ed5e832c"
+            }
+          ]
+        },
+        {
+          "version": "1.0.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/imdb-v1.0.0/kinovna-plugin-imdb_1.0.0_linux_x86_64.zip",
+              "sha256": "1eb294b7b5b258d1339d3d35d65c5365161c2f10a5159354b65667df6cff0e42"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/imdb-v1.0.0/kinovna-plugin-imdb_1.0.0_windows_x86_64.zip",
+              "sha256": "666194c7e3ba59cf8a7ffa9f1a7ea01dcc665bdc3c3df88cebaabd93afdf570c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jellyfin",
+      "name": "Jellyfin",
+      "description": "One-way 1:1 copy of a Jellyfin server: movies and series exactly as Jellyfin has them (seasons, episode numbers, names, overviews, images, audio and subtitle tracks), and each user's watched titles, playback positions and favorites.",
+      "author": "Kinovna",
+      "homepage": "https://jellyfin.org",
+      "permissions": [
+        "library.read",
+        "library.write",
+        "library.import",
+        "lists",
+        "users.read",
+        "files.read",
+        "network"
+      ],
+      "versions": [
+        {
+          "version": "1.2.5",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-v1.2.5/kinovna-plugin-jellyfin_1.2.5_linux_x86_64.zip",
+              "sha256": "d94d9abe2f32cd1f40bfa5cb67d57132721aedafe5824f1c317d7ed011d5fb62"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-v1.2.5/kinovna-plugin-jellyfin_1.2.5_windows_x86_64.zip",
+              "sha256": "b0fdee8a15613d9f225005a9012e29abbb05db48d016d4e768aaca4742d8c075"
+            }
+          ]
+        },
+        {
+          "version": "1.2.4",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-v1.2.4/kinovna-plugin-jellyfin_1.2.4_linux_x86_64.zip",
+              "sha256": "66bbb6edb814a2e99aa5357ae693f9c8468eb7f23143741bee10d37340a391f9"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-v1.2.4/kinovna-plugin-jellyfin_1.2.4_windows_x86_64.zip",
+              "sha256": "c81d8bc346676b9ac56a1b42aa186da447f37618b4e957c12b81af9cce4df727"
+            }
+          ]
+        },
+        {
+          "version": "1.2.3",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-v1.2.3/kinovna-plugin-jellyfin_1.2.3_linux_x86_64.zip",
+              "sha256": "561d8d8dcd13be717252259d5fe71a371e2de1f946b1629d30b5f9e187537e42"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-v1.2.3/kinovna-plugin-jellyfin_1.2.3_windows_x86_64.zip",
+              "sha256": "8915d1d8a23ce32282173a2c14d63370a12ae1ee894e70416ea0abb76ec20248"
+            }
+          ]
+        },
+        {
+          "version": "1.2.2",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-v1.2.2/kinovna-plugin-jellyfin_1.2.2_linux_x86_64.zip",
+              "sha256": "82505def34a1b2bcff520e0d6080fc04406df36acc2e495b6be82a3a087bbd80"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-v1.2.2/kinovna-plugin-jellyfin_1.2.2_windows_x86_64.zip",
+              "sha256": "e62fd2ceee637e2b701a6216da02ae734f76e789474ac07ebacbb4daae1dd4d6"
+            }
+          ]
+        },
+        {
+          "version": "1.2.1",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-v1.2.1/kinovna-plugin-jellyfin_1.2.1_linux_x86_64.zip",
+              "sha256": "d59a04c4c05b403f657e1ca7e7e69015375c92be9a2efd8ed810a42b9d5107ea"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-v1.2.1/kinovna-plugin-jellyfin_1.2.1_windows_x86_64.zip",
+              "sha256": "91542a5aa56f82a3b439991693ef22130ce74a63b0d62be4a360735cb5816d32"
+            }
+          ]
+        },
+        {
+          "version": "1.2.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-v1.2.0/kinovna-plugin-jellyfin_1.2.0_linux_x86_64.zip",
+              "sha256": "d1dd5efd0e83546aa728b94cb00dc6258844d880c2a3e14fac2b5dfd5c723ade"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-v1.2.0/kinovna-plugin-jellyfin_1.2.0_windows_x86_64.zip",
+              "sha256": "6af6c7fdbe1b0710df5c1dbe4640db79bb46d923b9e9b74dae0eb0ecd767b0a5"
+            }
+          ]
+        },
+        {
+          "version": "1.1.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-v1.1.0/kinovna-plugin-jellyfin_1.1.0_linux_x86_64.zip",
+              "sha256": "d9fc19df4e7d41689a493b136ffe6f33fe662ed049ffdfae6fbab2fbb938a78c"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-v1.1.0/kinovna-plugin-jellyfin_1.1.0_windows_x86_64.zip",
+              "sha256": "d512e5d69b0b72375ef997047c6b71a4c94ba7da5fd768fc46834db02272d9ba"
+            }
+          ]
+        },
+        {
+          "version": "1.0.2",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-v1.0.2/kinovna-plugin-jellyfin_1.0.2_linux_x86_64.zip",
+              "sha256": "0f782b7b9b758b5b25291da01834b0ac8ac80e482b0af6277d63ab5dbb24ac7d"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-v1.0.2/kinovna-plugin-jellyfin_1.0.2_windows_x86_64.zip",
+              "sha256": "7f62a971608e74d6966c6bb1c8b4081b448eb6ede8037d47265dc020c78c7dbd"
+            }
+          ]
+        },
+        {
+          "version": "1.0.1",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-v1.0.1/kinovna-plugin-jellyfin_1.0.1_linux_x86_64.zip",
+              "sha256": "548ea5a4665bbdbe77103480ef13fc61902f82ebaed60abb97bf9926c54a5642"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-v1.0.1/kinovna-plugin-jellyfin_1.0.1_windows_x86_64.zip",
+              "sha256": "8293b35774d2be99bb32704e584adbda9899d8bcf0ea6f41e66b25288b4ac3ca"
+            }
+          ]
+        },
+        {
+          "version": "1.0.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-v1.0.0/kinovna-plugin-jellyfin_1.0.0_linux_x86_64.zip",
+              "sha256": "624e7e73580fc84e0d510729b88ba3f43edf744cc42b112e9963239d4413ab57"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-v1.0.0/kinovna-plugin-jellyfin_1.0.0_windows_x86_64.zip",
+              "sha256": "4637a926b912e5f9180913c9d98ef7e17d5e7ca128b331e0e4f468db1415ac90"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mediaedit",
+      "name": "Media editor",
+      "description": "Edit tracks of MKV files: rename tracks, change languages and default/forced flags (instantly, without rewriting the file), add subtitles and audio, remove and reorder tracks, extract subtitles; other plugins can have subtitle and audio tracks in unwanted languages removed through the plugin bus. Uses MKVToolNix, which the plugin can download and install by itself.",
+      "author": "Kinovna",
+      "homepage": "https://mkvtoolnix.download",
+      "permissions": [
+        "files.read",
+        "files.write",
+        "network"
+      ],
+      "versions": [
+        {
+          "version": "1.4.0",
+          "protocol": 1,
+          "notes": "Remove audio tracks in other languages (except kept ones and the series' original language)",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/mediaedit-v1.4.0/kinovna-plugin-mediaedit_1.4.0_linux_x86_64.zip",
+              "sha256": "bc4b48fe6f98e91b33e88416cee8dac93c155109fe3fa8abea1031d0776eee5c"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/mediaedit-v1.4.0/kinovna-plugin-mediaedit_1.4.0_windows_x86_64.zip",
+              "sha256": "18156c316a9e9b00318ccf6b2db28b40b99bd6cfb6e4ce6a9387a9fff85eeceb"
+            }
+          ]
+        },
+        {
+          "version": "1.3.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/mediaedit-v1.3.0/kinovna-plugin-mediaedit_1.3.0_linux_x86_64.zip",
+              "sha256": "9317d701cc24e4ebe0d00c0997cad5cee90eb7d716934d1f7b4c75f72a248c6e"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/mediaedit-v1.3.0/kinovna-plugin-mediaedit_1.3.0_windows_x86_64.zip",
+              "sha256": "437f401f8c06e7e4df47fb728427df49fd5ff37e2113f9a55fa99ab9a5c3c40e"
+            }
+          ]
+        },
+        {
+          "version": "1.2.1",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/mediaedit-v1.2.1/kinovna-plugin-mediaedit_1.2.1_linux_x86_64.zip",
+              "sha256": "82ac2f9b55a6dd69fb28e8fbab9a0fdce62c95a5157a11bd33cbb27002199c83"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/mediaedit-v1.2.1/kinovna-plugin-mediaedit_1.2.1_windows_x86_64.zip",
+              "sha256": "fe7205af59add4d4239bd83e830c27615d2cdc669f7e6917887cd5b7bebe3ae2"
+            }
+          ]
+        },
+        {
+          "version": "1.2.0",
+          "protocol": 1,
+          "notes": "Media editing: search in the file picker (this folder / all storages); Files: shared search",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/mediaedit-v1.2.0/kinovna-plugin-mediaedit_1.2.0_linux_x86_64.zip",
+              "sha256": "3b3fca82fdcf89edf6a3207b1d413984bcc73bcb73c8a9db74fb2981dca5e434"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/mediaedit-v1.2.0/kinovna-plugin-mediaedit_1.2.0_windows_x86_64.zip",
+              "sha256": "c3e7a85def86fc9ebb680a94b1cea9bad54d71e5b32d892471bde49ca7c15396"
+            }
+          ]
+        },
+        {
+          "version": "1.1.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/mediaedit-v1.1.0/kinovna-plugin-mediaedit_1.1.0_linux_x86_64.zip",
+              "sha256": "455cbe433a0426176428455e3954eb697885437b76dc6e8d882512bf937d8da3"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/mediaedit-v1.1.0/kinovna-plugin-mediaedit_1.1.0_windows_x86_64.zip",
+              "sha256": "73eee65a9ea9ce8ae636c12bf7c4ab17429132af8a0b6c9067cd822d215f7e98"
+            }
+          ]
+        },
+        {
+          "version": "1.0.0",
+          "protocol": 1,
+          "notes": "Media editing 1.0.0 (MKV tracks, MKVToolNix on demand); Files 1.9.0: Edit tracks",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/mediaedit-v1.0.0/kinovna-plugin-mediaedit_1.0.0_linux_x86_64.zip",
+              "sha256": "c78ccd95590de2307e227014191b6b2b0b9647bd221e354413b6837d6e50b60c"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/mediaedit-v1.0.0/kinovna-plugin-mediaedit_1.0.0_windows_x86_64.zip",
+              "sha256": "20c1c36b75d26651957552f20abd629779f6f1a78af8d9a778f38b1ea601381b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reports",
+      "name": "Reports",
+      "description": "Users report problems with movies, series and episodes in the library (picture, sound, subtitles, playback, stream, metadata) right from the title page, together with the file (version) and playback position they were streaming; others can confirm them and discuss them in comments. Operators take reports, then close them as resolved or dismissed.",
+      "author": "Kinovna",
+      "homepage": "",
+      "permissions": [
+        "library.read",
+        "users.read",
+        "notifications",
+        "files.read"
+      ],
+      "versions": [
+        {
+          "version": "1.1.0",
+          "protocol": 1,
+          "notes": "New Reports plugin: report a problem with a title (video, audio, subtitles, won't play, stream, metadata) with the played version and position; Reports page for those handling them.",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/reports-v1.1.0/kinovna-plugin-reports_1.1.0_linux_x86_64.zip",
+              "sha256": "1ac5baef7bf36c51a8dafa0ea6cc94639c73ee82f5b8b916bb94f24bfeae7266"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/reports-v1.1.0/kinovna-plugin-reports_1.1.0_windows_x86_64.zip",
+              "sha256": "9d8ebdbed972acca9393afbcf1d2a5a87a2add760df90382b042df8f6893bea2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "requests",
+      "name": "Requests",
+      "description": "Users request movies and series that are not in the library (searched on TMDB), join others' requests and discuss them in comments. Operators take requests, then close them as done or rejected.",
+      "author": "Kinovna",
+      "homepage": "",
+      "permissions": [
+        "library.read",
+        "users.read",
+        "network",
+        "notifications"
+      ],
+      "versions": [
+        {
+          "version": "1.1.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/requests-v1.1.0/kinovna-plugin-requests_1.1.0_linux_x86_64.zip",
+              "sha256": "827f47f28e795db5a024d98e22c5b01bb8650aad2e6c41df89aba891f23e3d23"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/requests-v1.1.0/kinovna-plugin-requests_1.1.0_windows_x86_64.zip",
+              "sha256": "931a9749157a405ce21411f80ce51d5c948c2c28ba2dd38942128b71559a0d3f"
+            }
+          ]
+        },
+        {
+          "version": "1.0.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/requests-v1.0.0/kinovna-plugin-requests_1.0.0_linux_x86_64.zip",
+              "sha256": "38211c92491734e08e777d9856481955c26002cbf7353d86a8b216b22ca67bdb"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/requests-v1.0.0/kinovna-plugin-requests_1.0.0_windows_x86_64.zip",
+              "sha256": "5b3ba3e78b805e70621dbec15022e9914627e4dfdd24439602e3f9e2162a0ed2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trakt",
+      "name": "Trakt",
+      "description": "Track what you watch on Trakt: scrobbling, watched titles, playback positions, watchlist, favorites and lists (direction per area), and Trakt IDs for your library.",
+      "author": "Kinovna",
+      "homepage": "https://trakt.tv",
+      "permissions": [
+        "library.read",
+        "library.write",
+        "lists",
+        "network"
+      ],
+      "versions": [
+        {
+          "version": "1.2.1",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/trakt-v1.2.1/kinovna-plugin-trakt_1.2.1_linux_x86_64.zip",
+              "sha256": "caa631fcb54857d93c37c3a85295a5a2327d523049f8b326136d6558f5a77444"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/trakt-v1.2.1/kinovna-plugin-trakt_1.2.1_windows_x86_64.zip",
+              "sha256": "551d1b520685a8f6a9d9bfe6e0725444e0c6aeb2ee95cef65002a43196879f35"
+            }
+          ]
+        },
+        {
+          "version": "1.2.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/trakt-v1.2.0/kinovna-plugin-trakt_1.2.0_linux_x86_64.zip",
+              "sha256": "b94ad5e48544e6032936d1e7278427110ae30fc082a64ffe063248b5a08ccdda"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/trakt-v1.2.0/kinovna-plugin-trakt_1.2.0_windows_x86_64.zip",
+              "sha256": "b1eb0e2b75a8329b89b841ec5a948e6395bb12fdc3575c03f37efb701206ac1b"
+            }
+          ]
+        },
+        {
+          "version": "1.1.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/trakt-v1.1.0/kinovna-plugin-trakt_1.1.0_linux_x86_64.zip",
+              "sha256": "bba097d58a479e8906d6f91d4203b2121a5acefa17549972ca63b083ac9d4fb5"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/trakt-v1.1.0/kinovna-plugin-trakt_1.1.0_windows_x86_64.zip",
+              "sha256": "0232258fbcb73860bbf6641332e63f54fa49cfc79dfd125bb5f93af75e258e03"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

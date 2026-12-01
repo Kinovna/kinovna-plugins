@@ -1,0 +1,11 @@
+{
+  "id": "filemanager",
+  "name": "File manager",
+  "version": "1.13.0",
+  "description": "Browse storage roots, preview files (text editor, images, media tracks and languages), create folders, rename, move, copy and delete files (also many at once), upload files and folders, extract ZIP, RAR and 7z archives (7-Zip), rename video files by metadata with name templates (release style, Plex/Jellyfin, Sonarr or custom) (library title, or the file name outside the library). Changes only in roots marked as writable; moving a library file updates the title version, deleting it removes the version from the title.",
+  "author": "Kinovna",
+  "homepage": "",
+  "protocol": 1,
+  "executable": "kinovna-plugin-filemanager",
+  "permissions": ["files.read", "files.write", "library.read", "network"]
+}

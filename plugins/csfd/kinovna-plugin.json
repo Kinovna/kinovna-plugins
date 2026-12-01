@@ -1,0 +1,11 @@
+{
+  "id": "csfd",
+  "name": "ČSFD",
+  "version": "1.1.1",
+  "description": "ČSFD for movies and series: every title links to its page on csfd.cz (IDs from Wikidata), and ČSFD is a metadata source for titles that TMDB and IMDb do not know: search, found files and adding a title, with Czech plots, posters, ratings, cast and episodes.",
+  "author": "Kinovna",
+  "homepage": "https://www.csfd.cz",
+  "protocol": 1,
+  "executable": "kinovna-plugin-csfd",
+  "permissions": ["library.read", "library.write", "network"]
+}

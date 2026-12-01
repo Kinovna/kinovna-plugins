@@ -1,0 +1,27 @@
+# Verify and release plugins to the catalog (the workflow lives in the SDK, private plugins share it).
+name: Plugins
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'plugins/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/plugins.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: plugins
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  plugins:
+    uses: Kinovna/kinovna-sdk/.github/workflows/plugins.yml@master
+    secrets:
+      # the catalog is this repo, the workflow token is enough
+      catalog-token: ${{ secrets.PLUGINS_CATALOG_TOKEN || secrets.GITHUB_TOKEN }}

@@ -1,0 +1,9 @@
+{
+	"name": "kinovna-plugins",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "pnpm -r --filter \"./plugins/*/ui-src\" build",
+		"check": "pnpm -r --filter \"./plugins/*/ui-src\" check"
+	}
+}

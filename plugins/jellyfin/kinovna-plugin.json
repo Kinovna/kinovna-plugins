@@ -1,0 +1,11 @@
+{
+  "id": "jellyfin",
+  "name": "Jellyfin",
+  "version": "1.2.5",
+  "description": "One-way 1:1 copy of a Jellyfin server: movies and series exactly as Jellyfin has them (seasons, episode numbers, names, overviews, images, audio and subtitle tracks), and each user's watched titles, playback positions and favorites.",
+  "author": "Kinovna",
+  "homepage": "https://jellyfin.org",
+  "protocol": 1,
+  "executable": "kinovna-plugin-jellyfin",
+  "permissions": ["library.read", "library.write", "library.import", "lists", "users.read", "files.read", "network"]
+}

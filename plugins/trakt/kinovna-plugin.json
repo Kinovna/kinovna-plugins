@@ -1,0 +1,11 @@
+{
+  "id": "trakt",
+  "name": "Trakt",
+  "version": "1.2.1",
+  "description": "Track what you watch on Trakt: scrobbling, watched titles, playback positions, watchlist, favorites and lists (direction per area), and Trakt IDs for your library.",
+  "author": "Kinovna",
+  "homepage": "https://trakt.tv",
+  "protocol": 1,
+  "executable": "kinovna-plugin-trakt",
+  "permissions": ["library.read", "library.write", "lists", "network"]
+}

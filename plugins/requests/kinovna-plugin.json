@@ -1,0 +1,11 @@
+{
+  "id": "requests",
+  "name": "Requests",
+  "version": "1.1.0",
+  "description": "Users request movies and series that are not in the library (searched on TMDB), join others' requests and discuss them in comments. Operators take requests, then close them as done or rejected.",
+  "author": "Kinovna",
+  "homepage": "",
+  "protocol": 1,
+  "executable": "kinovna-plugin-requests",
+  "permissions": ["library.read", "users.read", "network", "notifications"]
+}

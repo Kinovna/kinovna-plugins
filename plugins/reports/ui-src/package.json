@@ -1,0 +1,26 @@
+{
+	"name": "@kinovna/plugin-reports-ui",
+	"private": true,
+	"version": "1.0.0",
+	"type": "module",
+	"description": "Web UI of the Reports plugin (a page in a Kinovna sandboxed frame).",
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build",
+		"check": "svelte-check --tsconfig ./tsconfig.json"
+	},
+	"dependencies": {
+		"@kinovna/plugin-ui": "github:Kinovna/kinovna-sdk#master&path:js/plugin-ui",
+		"@lucide/svelte": "latest"
+	},
+	"devDependencies": {
+		"@sveltejs/vite-plugin-svelte": "^7.2.0",
+		"@tailwindcss/vite": "latest",
+		"@tsconfig/svelte": "^5.0.4",
+		"svelte": "^5.57.2",
+		"svelte-check": "^4.6.0",
+		"tailwindcss": "latest",
+		"typescript": "^6.0.3",
+		"vite": "^8.3.0"
+	}
+}

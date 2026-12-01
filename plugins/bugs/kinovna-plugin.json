@@ -1,0 +1,11 @@
+{
+  "id": "bugs",
+  "name": "Bugs & requests",
+  "version": "1.4.0",
+  "description": "Tracker for Kinovna itself: bugs, new features and change requests with priority, version and the platforms they affect (server, web, desktop, Android, Android TV, iOS, tvOS, Tizen, webOS), votes and a conversation with mentions and images. Developers take items and track their status separately on each platform, including the version with the fix.",
+  "author": "Kinovna",
+  "homepage": "",
+  "protocol": 1,
+  "executable": "kinovna-plugin-bugs",
+  "permissions": ["users.read", "notifications"]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "reports",
+  "name": "Reports",
+  "version": "1.1.0",
+  "description": "Users report problems with movies, series and episodes in the library (picture, sound, subtitles, playback, stream, metadata) right from the title page, together with the file (version) and playback position they were streaming; others can confirm them and discuss them in comments. Operators take reports, then close them as resolved or dismissed.",
+  "author": "Kinovna",
+  "homepage": "",
+  "protocol": 1,
+  "executable": "kinovna-plugin-reports",
+  "permissions": ["library.read", "users.read", "notifications", "files.read"]
+}

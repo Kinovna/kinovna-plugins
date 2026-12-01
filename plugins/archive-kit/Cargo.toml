@@ -1,0 +1,18 @@
+[package]
+name = "kinovna-plugin-archive-kit"
+description = "Archives in Kinovna plugins: finds 7-Zip (system or the plugin data folder), installs the official 7-Zip for Linux without admin rights and extracts ZIP, RAR and 7z with progress"
+version = "1.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+kinovna-extensions.workspace = true
+lzma-rs = "0.3"
+reqwest.workspace = true
+serde.workspace = true
+tar = "0.4"
+tokio.workspace = true

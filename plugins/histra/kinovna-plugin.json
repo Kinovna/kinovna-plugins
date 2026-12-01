@@ -1,0 +1,11 @@
+{
+  "id": "histra",
+  "name": "Histra.net",
+  "version": "1.8.8",
+  "description": "Track what you watch on histra.net: playback progress, watched titles, watchlist and lists in both directions. Also adds Histra IDs to your library.",
+  "author": "Kinovna",
+  "homepage": "https://histra.net",
+  "protocol": 1,
+  "executable": "kinovna-plugin-histra",
+  "permissions": ["library.read", "library.write", "lists", "network"]
+}

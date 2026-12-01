@@ -1,0 +1,54 @@
+[workspace]
+resolver = "3"
+members = ["plugins/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+publish = false
+license = "MIT"
+repository = "https://github.com/Kinovna/kinovna-plugins"
+
+[workspace.dependencies]
+# Plugin SDK (public repo Kinovna/kinovna-sdk)
+kinovna-extensions = { git = "https://github.com/Kinovna/kinovna-sdk", branch = "master" }
+kinovna-plugin-sdk = { git = "https://github.com/Kinovna/kinovna-sdk", branch = "master" }
+
+aes-gcm = "0.11"
+axum = "0.8"
+base64 = "0.23"
+encoding_rs = "0.8.44"
+fs4 = "1"
+futures-util = "0.3"
+hex = "0.4"
+percent-encoding = "2"
+rand = "0.10"
+regex = "1"
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "json", "stream", "query"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+time = { version = "0.3", features = ["serde", "formatting", "parsing"] }
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+url = "2"
+uuid = { version = "1", features = ["v7", "serde"] }
+wiremock = "0.6"
+zip = { version = "9.2", default-features = false, features = ["deflate"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = "thin"
+strip = "symbols"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

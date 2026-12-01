@@ -1,0 +1,11 @@
+{
+  "id": "mediaedit",
+  "name": "Media editor",
+  "version": "1.4.0",
+  "description": "Edit tracks of MKV files: rename tracks, change languages and default/forced flags (instantly, without rewriting the file), add subtitles and audio, remove and reorder tracks, extract subtitles; other plugins can have subtitle and audio tracks in unwanted languages removed through the plugin bus. Uses MKVToolNix, which the plugin can download and install by itself.",
+  "author": "Kinovna",
+  "homepage": "https://mkvtoolnix.download",
+  "protocol": 1,
+  "executable": "kinovna-plugin-mediaedit",
+  "permissions": ["files.read", "files.write", "network"]
+}

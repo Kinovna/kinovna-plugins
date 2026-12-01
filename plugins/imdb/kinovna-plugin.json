@@ -1,0 +1,11 @@
+{
+  "id": "imdb",
+  "name": "IMDb",
+  "version": "1.1.0",
+  "description": "IMDb as a metadata source for movies and series: search and match titles that TMDB does not know, with Czech, Slovak and English titles, ratings, seasons and episodes from the official IMDb datasets (non-commercial use). With a free OMDb API key it also adds plots, posters and age ratings.",
+  "author": "Kinovna",
+  "homepage": "https://www.imdb.com",
+  "protocol": 1,
+  "executable": "kinovna-plugin-imdb",
+  "permissions": ["network"]
+}
