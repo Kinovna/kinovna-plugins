@@ -1310,6 +1310,25 @@
       ],
       "versions": [
         {
+          "version": "1.0.1",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-api-v1.0.1/kinovna-plugin-jellyfin-api_1.0.1_linux_x86_64.zip",
+              "sha256": "f82bf35ba73862ebfeaebd16568a6d8fe257c37ae2aa0e7cef45b8d33726cea6"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-api-v1.0.1/kinovna-plugin-jellyfin-api_1.0.1_windows_x86_64.zip",
+              "sha256": "8575a909f1e285283a72850193541f48030a50d6b074a0064be805b077e759b4"
+            }
+          ]
+        },
+        {
           "version": "1.0.0",
           "protocol": 1,
           "notes": "",
