@@ -295,7 +295,7 @@ async fn route(app: &App, req: &Req, path: &[&str]) -> ApiResult<Response> {
         ["localization", ..] | ["plugins"] | ["scheduledtasks"] => Json(json!([])).into_response(),
         _ => {
             app.log(
-                "debug",
+                "info",
                 &format!("unsupported: {} /{}", req.method, path.join("/")),
             )
             .await;
