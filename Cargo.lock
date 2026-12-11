@@ -1207,6 +1207,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "kinovna-plugin-jellyfin-api"
+version = "1.0.0"
+dependencies = [
+ "axum",
+ "futures-util",
+ "hex",
+ "kinovna-extensions",
+ "kinovna-plugin-sdk",
+ "rand 0.10.4",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "time",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
 name = "kinovna-plugin-mediaedit"
 version = "1.4.0"
 dependencies = [

@@ -1,0 +1,11 @@
+{
+  "id": "jellyfin-api",
+  "name": "Jellyfin API",
+  "version": "1.0.0",
+  "description": "Lets Jellyfin apps (Infuse, Swiftfin, Findroid, Kodi with Jellyfin add-on…) connect to Kinovna: browse movies and series, play files directly and keep watch progress in sync. Users sign in with their Kinovna name and password. No transcoding.",
+  "author": "Kinovna",
+  "homepage": "",
+  "protocol": 1,
+  "executable": "kinovna-plugin-jellyfin-api",
+  "permissions": ["network"]
+}
