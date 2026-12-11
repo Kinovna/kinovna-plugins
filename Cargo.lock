@@ -1070,7 +1070,7 @@ dependencies = [
 
 [[package]]
 name = "kinovna-plugin-bugs"
-version = "1.4.0"
+version = "1.4.1"
 dependencies = [
  "kinovna-extensions",
  "kinovna-plugin-sdk",
