@@ -1300,6 +1300,37 @@
       ]
     },
     {
+      "id": "jellyfin-api",
+      "name": "Jellyfin API",
+      "description": "Lets Jellyfin apps (Infuse, Swiftfin, Findroid, Kodi with Jellyfin add-on…) connect to Kinovna: browse movies and series, play files directly and keep watch progress in sync. Users sign in with their Kinovna name and password. No transcoding.",
+      "author": "Kinovna",
+      "homepage": "",
+      "permissions": [
+        "network"
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-api-v1.0.0/kinovna-plugin-jellyfin-api_1.0.0_linux_x86_64.zip",
+              "sha256": "0534fe014aadf1c42b2afc45e7676b07724ba15a554fbc0694c148c39dcf17f7"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-api-v1.0.0/kinovna-plugin-jellyfin-api_1.0.0_windows_x86_64.zip",
+              "sha256": "384707a29f8440d38aa13244214f6da0f7491f8050fc6cff0bf533e39a44f47e"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "mediaedit",
       "name": "Media editor",
       "description": "Edit tracks of MKV files: rename tracks, change languages and default/forced flags (instantly, without rewriting the file), add subtitles and audio, remove and reorder tracks, extract subtitles; other plugins can have subtitle and audio tracks in unwanted languages removed through the plugin bus. Uses MKVToolNix, which the plugin can download and install by itself.",
