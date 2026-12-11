@@ -44,6 +44,8 @@ pub struct App {
     pub server_name: String,
     lists: Mutex<HashMap<String, CachedList>>,
     images: RwLock<HashMap<Uuid, KnownImages>>,
+    /// Version (file) → its title: Jellyfin apps load a media source as an item.
+    files: RwLock<HashMap<Uuid, Uuid>>,
 }
 
 /// Movies or series query.
@@ -73,6 +75,7 @@ impl App {
             server_name,
             lists: Mutex::new(HashMap::new()),
             images: RwLock::new(HashMap::new()),
+            files: RwLock::new(HashMap::new()),
         }
     }
 
@@ -109,14 +112,33 @@ impl App {
         self.images.read().await.get(&id).cloned()
     }
 
-    /// Item detail (`ItemDto`).
+    /// Item detail (`ItemDto`); an ID of a version (media source) gives its title.
     pub async fn detail(&self, session: &Session, id: Uuid) -> ApiResult<Value> {
+        let id = self.title_of(id).await;
         let v = self
             .kinovna
             .get(&session.access, &format!("/items/{id}"), &[])
             .await?;
         self.remember(session, &[&v]).await;
+        let versions: Vec<Uuid> = v
+            .get("versions")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|ver| ver.get("id").and_then(Value::as_str).and_then(ids::parse))
+            .collect();
+        if !versions.is_empty() {
+            let mut files = self.files.write().await;
+            for file in versions {
+                files.insert(file, id);
+            }
+        }
         Ok(v)
+    }
+
+    /// Title of a version ID (otherwise the ID itself).
+    pub async fn title_of(&self, id: Uuid) -> Uuid {
+        self.files.read().await.get(&id).copied().unwrap_or(id)
     }
 
     /// Children (seasons of a series, episodes of a season).

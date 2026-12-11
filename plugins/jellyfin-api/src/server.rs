@@ -252,6 +252,7 @@ async fn route(app: &App, req: &Req, path: &[&str]) -> ApiResult<Response> {
         ["videos", id, file] if get && file.starts_with("stream") => {
             stream(app, req, s, id).await?
         }
+        ["videos", _, "additionalparts"] if get => empty_page(),
         ["items", id, "download"] if get => stream(app, req, s, id).await?,
         ["shows", id, "seasons"] if get => seasons(app, s, id).await?,
         ["shows", id, "episodes"] if get => episodes(app, req, s, id).await?,
@@ -553,7 +554,14 @@ async fn item(app: &App, s: &Session, id: &str) -> ApiResult<Response> {
     let detail = app.detail(s, id).await?;
     let mut out = dto::item(&detail, &app.server_id, Parent::default());
     if matches!(detail["kind"].as_str(), Some("movie" | "episode")) {
-        out["MediaSources"] = json!(dto::media_sources(&detail, &s.token));
+        let mut sources = dto::media_sources(&detail, &s.token);
+        // asked for a version (media source ID): it goes first with its streams
+        let version = jf(id);
+        if let Some(pos) = sources.iter().position(|src| src["Id"] == version.as_str()) {
+            let chosen = sources.remove(pos);
+            sources.insert(0, chosen);
+        }
+        out["MediaSources"] = json!(sources);
         if let Some(first) = out["MediaSources"].get(0).cloned() {
             out["MediaStreams"] = first["MediaStreams"].clone();
             out["Container"] = first["Container"].clone();
