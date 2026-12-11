@@ -277,10 +277,7 @@ async fn route(app: &App, req: &Req, path: &[&str]) -> ApiResult<Response> {
             played(app, s, id, post).await?
         }
         ["users", _, "favoriteitems", id] | ["userfavoriteitems", id] if post || delete => {
-            // favorites in a later version: the current state stays
-            let id = parse(id)?;
-            let detail = app.detail(s, id).await?;
-            Json(dto::user_data(id, detail.get("user_data"))).into_response()
+            favorite(app, s, id, post).await?
         }
         ["users", _, "items", id, "userdata"] | ["useritems", id, "userdata"] if get => {
             let id = parse(id)?;
@@ -594,6 +591,16 @@ fn sorting(req: &Req) -> (&'static str, Option<&'static str>) {
     (sort, order)
 }
 
+/// `IsFavorite=true` or `Filters=IsFavorite`.
+fn favorite_filter(req: &Req) -> Option<bool> {
+    req.flag("IsFavorite").or_else(|| {
+        req.list("filters")
+            .iter()
+            .any(|f| f == "isfavorite" || f == "isfavoriteorlikes")
+            .then_some(true)
+    })
+}
+
 /// Filters on the user's watch state (`Filters=IsPlayed,IsFavorite`, `IsPlayed=true`).
 fn watch_filter(req: &Req, items: Vec<Value>) -> Vec<Value> {
     let filters = req.list("filters");
@@ -601,12 +608,7 @@ fn watch_filter(req: &Req, items: Vec<Value>) -> Vec<Value> {
         .flag("IsPlayed")
         .or_else(|| filters.iter().any(|f| f == "isplayed").then_some(true))
         .or_else(|| filters.iter().any(|f| f == "isunplayed").then_some(false));
-    let favorite = req.flag("IsFavorite").or_else(|| {
-        filters
-            .iter()
-            .any(|f| f == "isfavorite" || f == "isfavoriteorlikes")
-            .then_some(true)
-    });
+    let favorite = favorite_filter(req);
     items
         .into_iter()
         .filter(|v| {
@@ -683,6 +685,16 @@ async fn items(app: &App, req: &Req, s: &Session) -> ApiResult<Response> {
         return resume(app, req, s).await;
     }
     let parent = req.param("parentid").and_then(ids::parse);
+    // favorites across the library (also episodes): the user's favorites list
+    if favorite_filter(req) == Some(true) && parent.is_none_or(|p| ids::view_kind(p).is_some()) {
+        let mut list = app.favorites(s).await?;
+        if let Some(kind) = parent.and_then(ids::view_kind) {
+            list.retain(|v| v["kind"] == kind);
+        }
+        let list = watch_filter(req, by_type(req, list));
+        let (page_items, total, start) = slice(req, list);
+        return Ok(page(map(app, &page_items, None), total, start));
+    }
     let (list, parent_for_map) = match parent {
         Some(p) if p == MOVIES_VIEW || p == SERIES_VIEW => {
             (library_list(app, req, s, ids::view_kind(p)).await?, None)
@@ -1014,6 +1026,21 @@ async fn report(
         app.forget_lists(s.user_id).await;
     }
     Ok(no_content())
+}
+
+async fn favorite(app: &App, s: &Session, id: &str, add: bool) -> ApiResult<Response> {
+    let id = app.title_of(parse(id)?).await;
+    let method = if add {
+        reqwest::Method::PUT
+    } else {
+        reqwest::Method::DELETE
+    };
+    app.kinovna
+        .send(method, &s.access, &format!("/items/{id}/favorite"), None)
+        .await?;
+    app.forget_lists(s.user_id).await;
+    let detail = app.detail(s, id).await?;
+    Ok(Json(dto::user_data(id, detail.get("user_data"))).into_response())
 }
 
 async fn played(app: &App, s: &Session, id: &str, watched: bool) -> ApiResult<Response> {

@@ -227,6 +227,39 @@ impl App {
             .retain(|k, _| !k.starts_with(&prefix));
     }
 
+    /// Items of the user's favorites list (movies, series and episodes in list order).
+    pub async fn favorites(&self, session: &Session) -> ApiResult<Vec<Value>> {
+        let lists = self.kinovna.get(&session.access, "/me/lists", &[]).await?;
+        let Some(id) = lists
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|l| {
+                l.get("kind").and_then(Value::as_str) == Some("favorites")
+                    && l.get("own").and_then(Value::as_bool).unwrap_or(false)
+            })
+            .and_then(|l| l.get("id").and_then(Value::as_str))
+            .and_then(ids::parse)
+        else {
+            return Ok(Vec::new());
+        };
+        let detail = self
+            .kinovna
+            .get(&session.access, &format!("/lists/{id}"), &[])
+            .await?;
+        let items: Vec<Value> = detail
+            .get("items")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|v| !v.get("locked").and_then(Value::as_bool).unwrap_or(false))
+            .collect();
+        self.remember(session, &items.iter().collect::<Vec<_>>())
+            .await;
+        Ok(items)
+    }
+
     /// Items of a home row (`core.continue`, `core.next_up`, `core.latest_movies`…).
     pub async fn home_row(&self, session: &Session, block_id: &str) -> ApiResult<Vec<Value>> {
         let home = self.kinovna.get(&session.access, "/home", &[]).await?;
