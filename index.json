@@ -13,6 +13,25 @@
       ],
       "versions": [
         {
+          "version": "1.4.1",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/bugs-v1.4.1/kinovna-plugin-bugs_1.4.1_linux_x86_64.zip",
+              "sha256": "901d6ee57a2cc47324ac892d3635b11f94bae0fe6e565a476482f14e24458986"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/bugs-v1.4.1/kinovna-plugin-bugs_1.4.1_windows_x86_64.zip",
+              "sha256": "046641cf2b06c5865cb0f0dabef9c97b6fb689dda1df7c110b6410a82e1ce6f9"
+            }
+          ]
+        },
+        {
           "version": "1.4.0",
           "protocol": 1,
           "notes": "Combined filters: status + Mine / Others / Assigned to me",
