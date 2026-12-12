@@ -1312,7 +1312,7 @@
         {
           "version": "1.1.1",
           "protocol": 1,
-          "notes": "",
+          "notes": "Security: failed sign-ins are limited per client address, the app's address is passed to Kinovna, images are served only to addresses with a signed-in app, and sessions unused for 180 days are dropped",
           "platforms": [
             {
               "os": "linux",
