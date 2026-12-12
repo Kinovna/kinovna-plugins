@@ -11,6 +11,7 @@ mod dto;
 mod error;
 mod ids;
 mod kinovna;
+mod prefs;
 mod server;
 mod sessions;
 mod throttle;

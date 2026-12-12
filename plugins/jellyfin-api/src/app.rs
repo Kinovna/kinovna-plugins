@@ -15,6 +15,7 @@ use kinovna_plugin_sdk::Host;
 use crate::error::ApiResult;
 use crate::ids;
 use crate::kinovna::Kinovna;
+use crate::prefs::Prefs;
 use crate::sessions::{Session, Sessions};
 use crate::throttle::SignInThrottle;
 
@@ -43,6 +44,7 @@ pub struct App {
     pub server_id: String,
     pub server_name: String,
     pub sign_in_throttle: SignInThrottle,
+    pub prefs: Prefs,
     lists: Mutex<HashMap<String, CachedList>>,
     images: RwLock<HashMap<Uuid, KnownImages>>,
     /// Version (file) → its title: Jellyfin apps load a media source as an item.
@@ -68,6 +70,7 @@ impl App {
         server_id: String,
         server_name: String,
     ) -> Self {
+        let prefs_host = host.clone();
         Self {
             host,
             kinovna,
@@ -75,6 +78,7 @@ impl App {
             server_id,
             server_name,
             sign_in_throttle: SignInThrottle::default(),
+            prefs: Prefs::new(prefs_host),
             lists: Mutex::new(HashMap::new()),
             images: RwLock::new(HashMap::new()),
             files: RwLock::new(HashMap::new()),

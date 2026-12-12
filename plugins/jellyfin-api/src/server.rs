@@ -234,13 +234,13 @@ async fn route(app: &App, req: &Req, path: &[&str]) -> ApiResult<Response> {
         ["system", "endpoint"] if get => {
             Json(json!({ "IsLocal": false, "IsInNetwork": true })).into_response()
         }
-        ["users", "me"] if get => Json(user(app, s)).into_response(),
-        ["users"] if get => Json(json!([user(app, s)])).into_response(),
+        ["users", "me"] if get => Json(user(app, s).await).into_response(),
+        ["users"] if get => Json(json!([user(app, s).await])).into_response(),
         ["users", id] if get => {
             if ids::parse(id) != Some(s.user_id) {
                 return Err(ApiError::not_found());
             }
-            Json(user(app, s)).into_response()
+            Json(user(app, s).await).into_response()
         }
         ["sessions", "logout"] if post => {
             app.sessions.sign_out(&s.token).await;
@@ -248,8 +248,21 @@ async fn route(app: &App, req: &Req, path: &[&str]) -> ApiResult<Response> {
         }
         ["sessions", "capabilities"] | ["sessions", "capabilities", "full"] => no_content(),
         ["sessions"] if get => Json(json!([session_info(app, s)])).into_response(),
-        ["displaypreferences", id] if get => Json(display_preferences(id)).into_response(),
-        ["displaypreferences", _] => no_content(),
+        ["displaypreferences", id] if get => {
+            let client = req.param("client").unwrap_or("emby");
+            Json(app.prefs.display_preferences(s.user_id, id, client).await).into_response()
+        }
+        ["displaypreferences", id] if post => {
+            let client = req.param("client").unwrap_or("emby");
+            app.prefs
+                .set_display_preferences(s.user_id, id, client, &req.body)
+                .await?;
+            no_content()
+        }
+        ["users", _, "configuration"] | ["users", "configuration"] if post => {
+            app.prefs.set_configuration(s.user_id, &req.body).await?;
+            no_content()
+        }
         ["userviews"] | ["users", _, "views"] if get => views(app, s),
         ["userviews", "groupingoptions"] | ["users", _, "groupingoptions"] => {
             Json(json!([])).into_response()
@@ -398,7 +411,8 @@ fn info(app: &App, req: &Req) -> Value {
     v
 }
 
-fn user(app: &App, s: &Session) -> Value {
+async fn user(app: &App, s: &Session) -> Value {
+    let configuration = app.prefs.configuration(s.user_id).await;
     json!({
         "Name": s.user_name,
         "ServerId": app.server_id,
@@ -407,23 +421,7 @@ fn user(app: &App, s: &Session) -> Value {
         "HasConfiguredPassword": true,
         "HasConfiguredEasyPassword": false,
         "EnableAutoLogin": false,
-        "Configuration": {
-            "PlayDefaultAudioTrack": true,
-            "SubtitleLanguagePreference": "",
-            "DisplayMissingEpisodes": false,
-            "GroupedFolders": [],
-            "SubtitleMode": "Default",
-            "DisplayCollectionsView": false,
-            "EnableLocalPassword": false,
-            "OrderedViews": [],
-            "LatestItemsExcludes": [],
-            "MyMediaExcludes": [],
-            "HidePlayedInLatest": true,
-            "RememberAudioSelections": true,
-            "RememberSubtitleSelections": true,
-            "EnableNextEpisodeAutoPlay": true,
-            "CastReceiverId": "",
-        },
+        "Configuration": configuration,
         "Policy": {
             "IsAdministrator": false,
             "IsHidden": false,
@@ -547,29 +545,12 @@ async fn sign_in(app: &App, req: &Req) -> ApiResult<Response> {
     )
     .await;
     Ok(Json(json!({
-        "User": user(app, &s),
+        "User": user(app, &s).await,
         "SessionInfo": session_info(app, &s),
         "AccessToken": s.token,
         "ServerId": app.server_id,
     }))
     .into_response())
-}
-
-fn display_preferences(id: &str) -> Value {
-    json!({
-        "Id": id,
-        "SortBy": "SortName",
-        "RememberIndexing": false,
-        "PrimaryImageHeight": 250,
-        "PrimaryImageWidth": 250,
-        "CustomPrefs": {},
-        "ScrollDirection": "Horizontal",
-        "ShowBackdrop": true,
-        "RememberSorting": false,
-        "SortOrder": "Ascending",
-        "ShowSidebar": false,
-        "Client": "emby",
-    })
 }
 
 // ---------------------------------------------------------------------------------- library
