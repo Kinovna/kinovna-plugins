@@ -20,6 +20,8 @@ use crate::kinovna::{Kinovna, Tokens};
 const KV_KEY: &str = "sessions";
 /// The Kinovna access token is renewed this many seconds before it expires.
 const REFRESH_MARGIN: i64 = 120;
+/// A session unused this long is dropped (its Kinovna refresh token has expired by then).
+const STALE_AFTER: i64 = 180 * 24 * 3600;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Session {
@@ -44,6 +46,9 @@ pub struct Sessions {
     host: Host,
     kinovna: Arc<Kinovna>,
     map: RwLock<HashMap<String, Session>>,
+    /// Client address → token of the session last used from it (images are loaded without the
+    /// token, only an address with a signed-in app gets them).
+    addresses: RwLock<HashMap<String, String>>,
     /// One renewal at a time (the refresh token changes on every use).
     refreshing: Mutex<()>,
 }
@@ -62,12 +67,48 @@ impl Sessions {
                 .collect(),
             _ => HashMap::new(),
         };
-        Self {
+        let sessions = Self {
             host,
             kinovna,
             map: RwLock::new(map),
+            addresses: RwLock::new(HashMap::new()),
             refreshing: Mutex::new(()),
+        };
+        if sessions.prune().await {
+            sessions.save().await;
         }
+        sessions
+    }
+
+    /// Drops sessions unused for `STALE_AFTER` (`expires_at` follows every renewal).
+    async fn prune(&self) -> bool {
+        let cutoff = now() - STALE_AFTER;
+        let mut map = self.map.write().await;
+        let before = map.len();
+        map.retain(|_, s| s.expires_at.max(s.created_at) > cutoff);
+        map.len() != before
+    }
+
+    /// Remembers the client address of an authenticated request.
+    pub async fn seen_from(&self, ip: &str, token: &str) {
+        let known = self
+            .addresses
+            .read()
+            .await
+            .get(ip)
+            .is_some_and(|t| t == token);
+        if !known {
+            self.addresses
+                .write()
+                .await
+                .insert(ip.to_owned(), token.to_owned());
+        }
+    }
+
+    /// Session last used from the address.
+    pub async fn last_from(&self, ip: &str) -> Option<Session> {
+        let token = self.addresses.read().await.get(ip).cloned()?;
+        self.get(&token).await.ok()
     }
 
     async fn save(&self) {
@@ -87,6 +128,7 @@ impl Sessions {
         client: &ClientInfo,
         username: &str,
         password: &str,
+        client_ip: Option<&str>,
     ) -> ApiResult<Session> {
         let tokens = self
             .kinovna
@@ -96,6 +138,7 @@ impl Sessions {
                 &client.device_name(),
                 client.platform(),
                 &client.version,
+                client_ip,
             )
             .await
             .map_err(|e| {
@@ -146,6 +189,7 @@ impl Sessions {
         for old in replaced {
             self.kinovna.logout(&old.access).await;
         }
+        self.prune().await;
         self.save().await;
         Ok(session)
     }
@@ -202,16 +246,11 @@ impl Sessions {
     }
 
     pub async fn sign_out(&self, token: &str) {
+        self.addresses.write().await.retain(|_, t| t != token);
         let removed = self.map.write().await.remove(token);
         if let Some(session) = removed {
             self.kinovna.logout(&session.access).await;
             self.save().await;
         }
-    }
-
-    /// Any session of the user (images are loaded by clients without a token).
-    pub async fn any_valid(&self) -> Option<Session> {
-        let token = self.map.read().await.keys().next().cloned()?;
-        self.get(&token).await.ok()
     }
 }

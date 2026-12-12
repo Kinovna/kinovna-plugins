@@ -54,20 +54,23 @@ impl Kinovna {
         device: &str,
         platform: &str,
         version: &str,
+        client_ip: Option<&str>,
     ) -> ApiResult<Tokens> {
         let body = json!({
             "username": username,
             "password": password,
             "device": { "name": device, "platform": platform, "app_version": version },
         });
-        let res = self
+        let mut req = self
             .http
             .post(format!("{}{API}/auth/login", self.base))
             .json(&body)
-            .timeout(Duration::from_secs(30))
-            .send()
-            .await
-            .map_err(unreachable)?;
+            .timeout(Duration::from_secs(30));
+        // Kinovna trusts the header from a local proxy: the device shows the app's address
+        if let Some(ip) = client_ip {
+            req = req.header("x-forwarded-for", ip);
+        }
+        let res = req.send().await.map_err(unreachable)?;
         parse(res).await
     }
 

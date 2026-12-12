@@ -2,10 +2,11 @@
 //! routing is a `match` on lowercased path segments instead of an axum router.
 
 use std::collections::HashMap;
+use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
 
 use axum::body::{Body, Bytes};
-use axum::extract::State;
+use axum::extract::{ConnectInfo, State};
 use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, Uri, header};
 use axum::response::{IntoResponse, Response};
 use axum::{Json, Router};
@@ -35,6 +36,8 @@ struct Req {
     headers: HeaderMap,
     body: Value,
     client: ClientInfo,
+    /// Address of the app (behind a proxy on the local network the forwarded one).
+    ip: String,
 }
 
 impl Req {
@@ -92,6 +95,29 @@ fn parse_query(uri: &Uri) -> HashMap<String, String> {
         .collect()
 }
 
+/// Client address: `X-Forwarded-For` / `X-Real-IP` only from a proxy on the local network
+/// (a public address could make them up), otherwise the connection address.
+fn client_ip(peer: IpAddr, headers: &HeaderMap) -> String {
+    let peer = peer.to_canonical();
+    let trusted_proxy = match peer {
+        IpAddr::V4(v4) => v4.is_loopback() || v4.is_private(),
+        IpAddr::V6(v6) => v6.is_loopback() || v6.is_unique_local(),
+    };
+    let forwarded = |name: &str| {
+        headers
+            .get(name)
+            .and_then(|v| v.to_str().ok())
+            .and_then(|v| v.split(',').next())
+            .and_then(|v| v.trim().parse::<IpAddr>().ok())
+    };
+    trusted_proxy
+        .then(|| forwarded("x-forwarded-for").or_else(|| forwarded("x-real-ip")))
+        .flatten()
+        .unwrap_or(peer)
+        .to_canonical()
+        .to_string()
+}
+
 fn decode(s: &str) -> Option<String> {
     let s = s.replace('+', " ");
     let bytes = s.as_bytes();
@@ -116,6 +142,7 @@ fn decode(s: &str) -> Option<String> {
 
 async fn dispatch(
     State(app): State<Arc<App>>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
     method: Method,
     uri: Uri,
     headers: HeaderMap,
@@ -123,6 +150,7 @@ async fn dispatch(
 ) -> Response {
     let query = parse_query(&uri);
     let client = ClientInfo::from_request(&headers, &query);
+    let ip = client_ip(peer.ip(), &headers);
     let body = if body.is_empty() {
         Value::Null
     } else {
@@ -145,6 +173,7 @@ async fn dispatch(
         headers,
         body,
         client,
+        ip,
     };
     match route(&app, &req, &path).await {
         Ok(res) => res,
@@ -312,7 +341,9 @@ async fn session(app: &App, req: &Req) -> ApiResult<Session> {
         .token
         .as_deref()
         .ok_or_else(ApiError::unauthorized)?;
-    app.sessions.get(token).await
+    let session = app.sessions.get(token).await?;
+    app.sessions.seen_from(&req.ip, token).await;
+    Ok(session)
 }
 
 // ---------------------------------------------------------------------------------- system & user
@@ -470,16 +501,48 @@ async fn sign_in(app: &App, req: &Req) -> ApiResult<Response> {
         .value("Pw")
         .or_else(|| req.value("Password"))
         .unwrap_or_default();
-    let s = app
+    if let Some(wait) = app.sign_in_throttle.blocked(&req.ip).await {
+        app.log(
+            "warn",
+            &format!("sign-in from {} blocked after repeated failures", req.ip),
+        )
+        .await;
+        let mut res = ApiError::new(
+            StatusCode::TOO_MANY_REQUESTS,
+            "Too many failed sign-ins, try again later",
+        )
+        .into_response();
+        if let Ok(v) = HeaderValue::from_str(&wait.to_string()) {
+            res.headers_mut().insert(header::RETRY_AFTER, v);
+        }
+        return Ok(res);
+    }
+    let s = match app
         .sessions
-        .sign_in(&req.client, &username, &password)
-        .await?;
+        .sign_in(&req.client, &username, &password, Some(&req.ip))
+        .await
+    {
+        Ok(s) => s,
+        Err(e) => {
+            if e.status == StatusCode::UNAUTHORIZED {
+                app.sign_in_throttle.failed(&req.ip).await;
+                app.log(
+                    "info",
+                    &format!("failed sign-in of {username} from {}", req.ip),
+                )
+                .await;
+            }
+            return Err(e);
+        }
+    };
+    app.sign_in_throttle.succeeded(&req.ip).await;
     app.log(
         "info",
         &format!(
-            "{} signed in from {}",
+            "{} signed in from {} ({})",
             s.user_name,
-            req.client.device_name()
+            req.client.device_name(),
+            req.ip
         ),
     )
     .await;
@@ -1070,21 +1133,17 @@ fn thumbnail_width(req: &Req) -> Option<u32> {
 
 async fn image(app: &App, req: &Req, id: &str, kind: &str) -> ApiResult<Response> {
     let id = parse(id)?;
-    // the request token, otherwise the session that saw the item (clients load images without it)
+    // the request token, otherwise the session signed in from the same address (clients load
+    // images without the token); an address without a signed-in app gets no images
     let own = match req.client.token.as_deref() {
         Some(t) => app.sessions.get(t).await.ok(),
-        None => None,
-    };
+        None => app.sessions.last_from(&req.ip).await,
+    }
+    .ok_or_else(ApiError::unauthorized)?;
     let mut known = app.known_images(id).await;
     if known.is_none() {
-        let session = match own {
-            Some(s) => Some(s),
-            None => app.sessions.any_valid().await,
-        };
-        if let Some(s) = session {
-            let _ = app.detail(&s, id).await;
-            known = app.known_images(id).await;
-        }
+        let _ = app.detail(&own, id).await;
+        known = app.known_images(id).await;
     }
     let known = known.ok_or_else(ApiError::not_found)?;
     let url = dto::image_for(&known.kind, &known.images, kind)
@@ -1098,8 +1157,7 @@ async fn image(app: &App, req: &Req, id: &str, kind: &str) -> ApiResult<Response
         }
         Err(e) if matches!(e.status, StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN) => {
             // signature expired: fresh addresses from the detail
-            let s = app.sessions.get(&known.token).await?;
-            app.detail(&s, id).await?;
+            app.detail(&own, id).await?;
             let fresh = app.known_images(id).await.ok_or_else(ApiError::not_found)?;
             let url =
                 dto::image_for(&fresh.kind, &fresh.images, kind).ok_or_else(ApiError::not_found)?;
@@ -1141,7 +1199,19 @@ mod tests {
             headers: HeaderMap::new(),
             body: Value::Null,
             client: ClientInfo::default(),
+            ip: "127.0.0.1".into(),
         }
+    }
+
+    #[test]
+    fn forwarded_address_only_from_local_proxy() {
+        let mut headers = HeaderMap::new();
+        headers.insert("x-forwarded-for", "203.0.113.7, 10.0.0.1".parse().unwrap());
+        let local: IpAddr = "172.25.60.60".parse().unwrap();
+        let public: IpAddr = "198.51.100.1".parse().unwrap();
+        assert_eq!(client_ip(local, &headers), "203.0.113.7");
+        assert_eq!(client_ip(public, &headers), "198.51.100.1");
+        assert_eq!(client_ip(local, &HeaderMap::new()), "172.25.60.60");
     }
 
     #[test]

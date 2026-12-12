@@ -13,6 +13,7 @@ mod ids;
 mod kinovna;
 mod server;
 mod sessions;
+mod throttle;
 
 use std::net::{Ipv4Addr, SocketAddr};
 use std::sync::Arc;
@@ -133,7 +134,12 @@ impl Plugin for JellyfinApi {
         let router = server::router(app);
         let host = host.clone();
         tokio::spawn(async move {
-            if let Err(e) = axum::serve(listener, router).await {
+            if let Err(e) = axum::serve(
+                listener,
+                router.into_make_service_with_connect_info::<SocketAddr>(),
+            )
+            .await
+            {
                 host.log("error", &format!("Jellyfin API stopped: {e}"))
                     .await;
             }

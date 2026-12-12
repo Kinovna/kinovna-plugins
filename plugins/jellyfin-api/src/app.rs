@@ -16,6 +16,7 @@ use crate::error::ApiResult;
 use crate::ids;
 use crate::kinovna::Kinovna;
 use crate::sessions::{Session, Sessions};
+use crate::throttle::SignInThrottle;
 
 /// How long a whole list stays cached (paging through it, returning from the detail).
 const LIST_TTL: Duration = Duration::from_secs(90);
@@ -25,12 +26,11 @@ const PAGE: u32 = 200;
 const MAX_ITEMS: usize = 50_000;
 const MAX_CACHED_LISTS: usize = 64;
 
-/// Images of an item (`ImagesDto`) with its kind and the session that saw it.
+/// Images of an item (`ImagesDto`) with its kind.
 #[derive(Clone)]
 pub struct KnownImages {
     pub kind: String,
     pub images: Value,
-    pub token: String,
 }
 
 /// Whole list with the time it was loaded.
@@ -42,6 +42,7 @@ pub struct App {
     pub sessions: Sessions,
     pub server_id: String,
     pub server_name: String,
+    pub sign_in_throttle: SignInThrottle,
     lists: Mutex<HashMap<String, CachedList>>,
     images: RwLock<HashMap<Uuid, KnownImages>>,
     /// Version (file) → its title: Jellyfin apps load a media source as an item.
@@ -73,6 +74,7 @@ impl App {
             sessions,
             server_id,
             server_name,
+            sign_in_throttle: SignInThrottle::default(),
             lists: Mutex::new(HashMap::new()),
             images: RwLock::new(HashMap::new()),
             files: RwLock::new(HashMap::new()),
@@ -84,7 +86,7 @@ impl App {
     }
 
     /// Remembers image addresses of items sent to a client (for `/Items/{id}/Images/…`).
-    pub async fn remember(&self, session: &Session, items: &[&Value]) {
+    pub async fn remember(&self, items: &[&Value]) {
         let mut map = self.images.write().await;
         for v in items {
             let (Some(id), Some(images)) = (
@@ -102,7 +104,6 @@ impl App {
                         .unwrap_or("movie")
                         .to_owned(),
                     images: images.clone(),
-                    token: session.token.clone(),
                 },
             );
         }
@@ -119,7 +120,7 @@ impl App {
             .kinovna
             .get(&session.access, &format!("/items/{id}"), &[])
             .await?;
-        self.remember(session, &[&v]).await;
+        self.remember(&[&v]).await;
         let versions: Vec<Uuid> = v
             .get("versions")
             .and_then(Value::as_array)
@@ -148,8 +149,7 @@ impl App {
             .get(&session.access, &format!("/items/{id}/children"), &[])
             .await?;
         let list: Vec<Value> = v.as_array().cloned().unwrap_or_default();
-        self.remember(session, &list.iter().collect::<Vec<_>>())
-            .await;
+        self.remember(&list.iter().collect::<Vec<_>>()).await;
         Ok(list)
     }
 
@@ -207,8 +207,7 @@ impl App {
                 break;
             }
         }
-        self.remember(session, &items.iter().collect::<Vec<_>>())
-            .await;
+        self.remember(&items.iter().collect::<Vec<_>>()).await;
         let list = Arc::new(items);
         let mut lists = self.lists.lock().await;
         if lists.len() >= MAX_CACHED_LISTS {
@@ -255,8 +254,7 @@ impl App {
             .into_iter()
             .filter(|v| !v.get("locked").and_then(Value::as_bool).unwrap_or(false))
             .collect();
-        self.remember(session, &items.iter().collect::<Vec<_>>())
-            .await;
+        self.remember(&items.iter().collect::<Vec<_>>()).await;
         Ok(items)
     }
 
@@ -284,8 +282,7 @@ impl App {
             })
             .filter(|v| !v.get("locked").and_then(Value::as_bool).unwrap_or(false))
             .collect();
-        self.remember(session, &list.iter().collect::<Vec<_>>())
-            .await;
+        self.remember(&list.iter().collect::<Vec<_>>()).await;
         Ok(list)
     }
 }
