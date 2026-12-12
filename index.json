@@ -1310,6 +1310,25 @@
       ],
       "versions": [
         {
+          "version": "1.2.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-api-v1.2.0/kinovna-plugin-jellyfin-api_1.2.0_linux_x86_64.zip",
+              "sha256": "1601ca07ae5b2fba6f0088c5a6558179a89d9a477bf26fa66fcf6a33a010b778"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-api-v1.2.0/kinovna-plugin-jellyfin-api_1.2.0_windows_x86_64.zip",
+              "sha256": "6f84b298768e9fd9b895cce0cbe69a4c84c7c62d4165d20e4ae4131faf69ba92"
+            }
+          ]
+        },
+        {
           "version": "1.1.1",
           "protocol": 1,
           "notes": "Security: failed sign-ins are limited per client address, the app's address is passed to Kinovna, images are served only to addresses with a signed-in app, and sessions unused for 180 days are dropped",
