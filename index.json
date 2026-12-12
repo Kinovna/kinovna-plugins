@@ -1310,6 +1310,25 @@
       ],
       "versions": [
         {
+          "version": "1.1.1",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-api-v1.1.1/kinovna-plugin-jellyfin-api_1.1.1_linux_x86_64.zip",
+              "sha256": "5b7db9683c664e32a4b2ece6ec916a496f66c272c7501222fc7e0cdb738e7223"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-api-v1.1.1/kinovna-plugin-jellyfin-api_1.1.1_windows_x86_64.zip",
+              "sha256": "83dd40d79825034e65ff7e9800513d34a2f2746ecf286cf9a3a817af6d7293c1"
+            }
+          ]
+        },
+        {
           "version": "1.1.0",
           "protocol": 1,
           "notes": "Favorites: the heart in Jellyfin apps adds and removes titles from Kinovna favorites; favorites filters list them, including episodes",
