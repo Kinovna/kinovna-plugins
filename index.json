@@ -181,7 +181,7 @@
         {
           "version": "1.2.0",
           "protocol": 1,
-          "notes": "",
+          "notes": "Search results carry the original title, so found files named after it (e.g. American.Chimpanzee.2017) are identified automatically",
           "platforms": [
             {
               "os": "linux",
