@@ -93,7 +93,8 @@ pub fn candidates(
         })
         .enumerate()
         .map(|(order, f)| {
-            let exact = comparable(&f.title) == wanted;
+            let exact = comparable(&f.title) == wanted
+                || f.other_name.as_deref().map(comparable).as_deref() == Some(wanted.as_str());
             let year_ok = match (year, f.year) {
                 (Some(y), Some(fy)) => year_fits(kind, y, fy),
                 (Some(_), None) => false,
@@ -114,8 +115,11 @@ pub fn candidates(
         .take(SEARCH_LIMIT)
         .map(|(_, _, f)| MetadataCandidate {
             external_id: external(kind, f.id),
+            // the other name from the result (mostly the original): the core identifies found files by it
+            original_title: f
+                .other_name
+                .filter(|n| comparable(n) != comparable(&f.title)),
             title: f.title,
-            original_title: None,
             year: f.year,
             // a result only has country and genres: they help distinguish identical names
             overview: match (f.subtype, f.summary) {
@@ -281,7 +285,26 @@ mod tests {
             subtype: subtype.map(str::to_owned),
             poster_url: None,
             summary: None,
+            other_name: None,
         }
+    }
+
+    #[test]
+    fn other_name_is_the_original_title() {
+        // real search for a release name: ČSFD lists the Czech title, the matched name under it
+        let mut chimp = found("596790", "Americký šimpanz", Some(2017), Some("TV film"));
+        chimp.other_name = Some("American Chimpanzee".into());
+        let mut same = found("1", "Pelíšky", Some(1999), None);
+        same.other_name = Some("Pelíšky".into());
+        let c = candidates(
+            vec![found("9", "Jiný", Some(2017), None), chimp, same],
+            "American Chimpanzee",
+            Some(2017),
+            ItemKind::Movie,
+        );
+        assert_eq!(c[0].external_id.id, "596790", "matched by the other name");
+        assert_eq!(c[0].original_title.as_deref(), Some("American Chimpanzee"));
+        assert_eq!(c[2].original_title, None, "same as the title");
     }
 
     #[test]

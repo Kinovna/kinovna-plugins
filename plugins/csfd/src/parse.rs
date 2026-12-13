@@ -81,6 +81,8 @@ pub struct Found {
     pub poster_url: Option<String>,
     /// `Česko, Komedie / Drama`
     pub summary: Option<String>,
+    /// The other name the query matched (`(American Chimpanzee)` under „Americký šimpanz“), usually the original.
+    pub other_name: Option<String>,
 }
 
 /// Search results: movies (`series == false`) or series.
@@ -95,6 +97,7 @@ pub fn search(html: &str, series: bool) -> Vec<Found> {
     let info = sel(".film-title-info .info");
     let img = sel(".article-img img");
     let origins = sel(".film-origins-genres .info");
+    let other = sel(".search-name");
     doc.select(&box_sel)
         .filter_map(|article| {
             let link = article.select(&name).next()?;
@@ -119,6 +122,19 @@ pub fn search(html: &str, series: bool) -> Vec<Found> {
                     .select(&origins)
                     .next()
                     .map(text)
+                    .and_then(non_empty),
+                other_name: article
+                    .select(&other)
+                    .next()
+                    .map(|n| {
+                        let t = text(n);
+                        let t = t.trim();
+                        t.strip_prefix('(')
+                            .and_then(|s| s.strip_suffix(')'))
+                            .unwrap_or(t)
+                            .trim()
+                            .to_owned()
+                    })
                     .and_then(non_empty),
             })
         })
@@ -541,7 +557,8 @@ mod tests {
 	<figure class="article-img"><a href="/film/283890-film-o-filmu-pelisky/prehled/">
 		<img src="data:image/gif;base64,R0lGOD" class="empty-image"></a></figure>
 	<div class="article-content"><header class="article-header">
-<h3><a href="/film/283890-film-o-filmu-pelisky/prehled/" class="film-title-name">Film o filmu: Pelíšky</a> <span class="film-title-info"><span class="info">(1999)</span> <span class="info">(TV film)</span></span></h3></header></div>
+<h3><a href="/film/283890-film-o-filmu-pelisky/prehled/" class="film-title-name">Film o filmu: Pelíšky</a> <span class="film-title-info"><span class="info">(1999)</span> <span class="info">(TV film)</span></span></h3>			<p class="search-name">(Cosy Dens: Making of)</p>
+</header></div>
 </article></div></div>
 <div class="box main-series"><div id="snippet--containerSeries">
 <article class="article"><div class="article-content"><header class="article-header">
@@ -627,6 +644,8 @@ Děj je zasazen do konce šedesátých let.
         assert_eq!(films[0].summary.as_deref(), Some("Česko, Komedie / Drama"));
         assert_eq!(films[1].subtype.as_deref(), Some("TV film"));
         assert_eq!(films[1].poster_url, None);
+        assert_eq!(films[0].other_name, None);
+        assert_eq!(films[1].other_name.as_deref(), Some("Cosy Dens: Making of"));
         let series = search(SEARCH, true);
         assert_eq!(series.len(), 1);
         assert_eq!(series[0].id, "305322");
