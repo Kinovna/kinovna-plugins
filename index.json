@@ -179,6 +179,25 @@
       ],
       "versions": [
         {
+          "version": "1.2.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/csfd-v1.2.0/kinovna-plugin-csfd_1.2.0_linux_x86_64.zip",
+              "sha256": "c13c1a0d6a5881f0699ec0448fcf745a0e37aba25fd56aed9e698492b2f4ac0c"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/csfd-v1.2.0/kinovna-plugin-csfd_1.2.0_windows_x86_64.zip",
+              "sha256": "9251bd778ccc1357d02b76c1d4bc21e37f09f28d19333e403b06cbd70fcab1f8"
+            }
+          ]
+        },
+        {
           "version": "1.1.1",
           "protocol": 1,
           "notes": "",
