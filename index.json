@@ -1113,7 +1113,7 @@
     {
       "id": "jellyfin",
       "name": "Jellyfin",
-      "description": "One-way 1:1 copy of a Jellyfin server: movies and series exactly as Jellyfin has them (seasons, episode numbers, names, overviews, images, audio and subtitle tracks), and each user's watched titles, playback positions and favorites.",
+      "description": "One-way 1:1 copy of a Jellyfin server: movies and series exactly as Jellyfin has them (seasons, episode numbers, names, overviews, images, audio and subtitle tracks). Each user decides in My plugins whether to pull their own Jellyfin favorites, watched titles and playback positions over to Kinovna.",
       "author": "Kinovna",
       "homepage": "https://jellyfin.org",
       "permissions": [
@@ -1126,6 +1126,25 @@
         "network"
       ],
       "versions": [
+        {
+          "version": "1.3.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-v1.3.0/kinovna-plugin-jellyfin_1.3.0_linux_x86_64.zip",
+              "sha256": "1d8fd79faee05bcaa958ddcf51485b4e07ab4b6efb965d84bcbbb5bdd915f5f0"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-v1.3.0/kinovna-plugin-jellyfin_1.3.0_windows_x86_64.zip",
+              "sha256": "7a310bc08de68b2dfa125336df5d08e83156986e04543f308fc11c6b9dd1c43b"
+            }
+          ]
+        },
         {
           "version": "1.2.5",
           "protocol": 1,
