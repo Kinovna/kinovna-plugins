@@ -1,8 +1,8 @@
 {
   "id": "jellyfin",
   "name": "Jellyfin",
-  "version": "1.2.5",
-  "description": "One-way 1:1 copy of a Jellyfin server: movies and series exactly as Jellyfin has them (seasons, episode numbers, names, overviews, images, audio and subtitle tracks), and each user's watched titles, playback positions and favorites.",
+  "version": "1.3.0",
+  "description": "One-way 1:1 copy of a Jellyfin server: movies and series exactly as Jellyfin has them (seasons, episode numbers, names, overviews, images, audio and subtitle tracks). Each user decides in My plugins whether to pull their own Jellyfin favorites, watched titles and playback positions over to Kinovna.",
   "author": "Kinovna",
   "homepage": "https://jellyfin.org",
   "protocol": 1,

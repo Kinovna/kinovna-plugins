@@ -6,10 +6,12 @@
 //!   as in Jellyfin: title, seasons and episodes in its numbering, texts, images and file tracks,
 //!   without TMDB matching and without a new analysis (`library.rs`, `mirror.rs`).
 //! - **User state**: watched items, resume positions and favorites (`userdata.rs`). Users
-//!   are matched by name, exceptions in settings (`mapping.rs`).
+//!   are matched by name, exceptions in settings (`mapping.rs`). Each user decides in My plugins
+//!   whether to opt in and which areas to import; favorites run add-only so a one-off import
+//!   does not keep resurrecting items the user removes in Kinovna.
 //!
-//! Everything is configured by the administrator (server address and Jellyfin API key); users
-//! do not link anything.
+//! Server address and Jellyfin API key are configured by the administrator; users then enrol
+//! themselves in My plugins.
 
 mod client;
 mod library;
@@ -51,6 +53,11 @@ pub const PROGRESS: &str = "plugin.jellyfin.progress";
 pub const FAVORITES: &str = "plugin.jellyfin.favorites";
 pub const USER_MAP: &str = "plugin.jellyfin.user_map";
 pub const SKIP_USERS: &str = "plugin.jellyfin.skip_users";
+// user settings (opt-in one-off import)
+pub const USER_ENROLL: &str = "plugin.jellyfin.enroll";
+pub const USER_WATCHED: &str = "plugin.jellyfin.my_watched";
+pub const USER_FAVORITES: &str = "plugin.jellyfin.my_favorites";
+pub const USER_PROGRESS: &str = "plugin.jellyfin.my_progress";
 // jobs
 pub const SYNC_TASK: &str = "sync";
 
@@ -232,7 +239,7 @@ impl Plugin for JellyfinPlugin {
             id: ID.into(),
             name: "Jellyfin".into(),
             version: env!("CARGO_PKG_VERSION").into(),
-            description: "One-way 1:1 copy of a Jellyfin server: movies and series exactly as Jellyfin has them (seasons, episode numbers, names, overviews, images, audio and subtitle tracks), and each user's watched titles, playback positions and favorites.".into(),
+            description: "One-way 1:1 copy of a Jellyfin server: movies and series exactly as Jellyfin has them (seasons, episode numbers, names, overviews, images, audio and subtitle tracks). Each user decides in My plugins whether to pull their own Jellyfin favorites, watched titles and playback positions over to Kinovna.".into(),
             author: "Kinovna".into(),
             homepage: "https://jellyfin.org".into(),
             protocol: kinovna_plugin_sdk::protocol::PROTOCOL_VERSION,
@@ -344,7 +351,36 @@ impl Plugin for JellyfinPlugin {
                     false,
                 ),
             ],
-            user_settings: Vec::new(),
+            user_settings: vec![
+                section(
+                    flag(
+                        USER_ENROLL,
+                        "Import my stuff from Jellyfin",
+                        "Turn on to bring your Jellyfin favorites, watched titles and playback positions over to Kinovna. The import respects what's selected below and runs with the next scheduled sync. Leave off and nothing of yours is touched.",
+                        false,
+                    ),
+                    "My import",
+                    "A one-off bring-over of your own Jellyfin state. Favorites are only added – once imported, anything you later remove in Kinovna stays removed even if it's still favorited in Jellyfin. Admin toggles above still apply: an area the admin disabled stays off for everyone.",
+                ),
+                flag(
+                    USER_FAVORITES,
+                    "My favorites",
+                    "Movies and series you've favorited in Jellyfin are added to your Kinovna Favorites (add-only – never removes what you keep in Kinovna).",
+                    true,
+                ),
+                flag(
+                    USER_WATCHED,
+                    "My watched titles",
+                    "Titles you've played in Jellyfin are marked watched in Kinovna. Titles you've unmarked in Kinovna stay unmarked.",
+                    true,
+                ),
+                flag(
+                    USER_PROGRESS,
+                    "My playback positions",
+                    "Where you stopped watching in Jellyfin (only when newer than in Kinovna).",
+                    true,
+                ),
+            ],
         }
     }
 

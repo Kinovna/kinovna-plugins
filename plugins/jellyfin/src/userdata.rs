@@ -1,12 +1,14 @@
-//! Watch state from Jellyfin to Kinovna (one direction) for matched users:
+//! Watch state from Jellyfin to Kinovna (one direction) for matched users who opted in
+//! (per-user `enroll` flag in My plugins):
 //! - **watched**: each run compares everything played in Jellyfin with what is watched in Kinovna
 //!   and marks the missing (also titles that were not yet in Kinovna during an earlier run); an unmark
 //!   in Kinovna after playing in Jellyfin is not overwritten. Time = last play
 //!   in Jellyfin (orders "Next episode");
 //! - **positions**: partially watched in Jellyfin, if newer than in Kinovna and the title is not
 //!   watched here; time = last play in Jellyfin (orders "Continue watching");
-//! - **favorites**: movies and series favorited in Jellyfin are added to Favorites; removal
-//!   in Jellyfin removes only those added by the plugin.
+//! - **favorites**: add-only. Movies and series favorited in Jellyfin are added to Kinovna
+//!   Favorites; anything the user removes in Kinovna stays removed even if it is still
+//!   favorited in Jellyfin (so a one-off import does not keep resurrecting unwanted items).
 //!
 //! Items are matched by the import (Jellyfin ID → Kinovna item), otherwise by TMDB, IMDb
 //! and TVDB ID (for episodes series + season and number).
@@ -24,7 +26,10 @@ use uuid::Uuid;
 use crate::client::{Conn, Query};
 use crate::model::{Item, User};
 use crate::state::{self, Known};
-use crate::{FAVORITES, ID, Jellyfin, PROGRESS, WATCHED};
+use crate::{
+    FAVORITES, ID, Jellyfin, PROGRESS, USER_ENROLL, USER_FAVORITES, USER_PROGRESS, USER_WATCHED,
+    WATCHED,
+};
 
 /// Providers for matching by external IDs (in order of reliability).
 const PROVIDERS: [&str; 3] = ["tmdb", "imdb", "tvdb"];
@@ -132,6 +137,18 @@ impl Jellyfin {
         jf: &User,
         counts: &mut UserCounts,
     ) -> ExtResult<()> {
+        // User must opt in – nothing of theirs is touched until they turn it on in My plugins.
+        if !self.host.user_flag(user_id, USER_ENROLL, false).await? {
+            return Ok(());
+        }
+        let want_watched = areas.watched && self.host.user_flag(user_id, USER_WATCHED, true).await?;
+        let want_progress =
+            areas.progress && self.host.user_flag(user_id, USER_PROGRESS, true).await?;
+        let want_favorites =
+            areas.favorites && self.host.user_flag(user_id, USER_FAVORITES, true).await?;
+        if !(want_watched || want_progress || want_favorites) {
+            return Ok(());
+        }
         let library = self.library();
         let resolver = Resolver {
             library: library.as_ref(),
@@ -146,7 +163,7 @@ impl Jellyfin {
             ..Default::default()
         };
 
-        if areas.watched {
+        if want_watched {
             // the whole comparison (not from the cursor): a title that was not yet in Kinovna
             // during the last run is filled in now
             let watched: HashSet<Uuid> = library
@@ -182,7 +199,7 @@ impl Jellyfin {
             }
         }
 
-        if areas.progress {
+        if want_progress {
             for item in conn.items(&query("Movie,Episode", "IsResumable")).await? {
                 let Some(data) = item.user_data.as_ref().filter(|d| d.position_ms() > 0) else {
                     continue;
@@ -211,7 +228,7 @@ impl Jellyfin {
             }
         }
 
-        if areas.favorites {
+        if want_favorites {
             self.sync_favorites(
                 conn,
                 &resolver,
@@ -254,24 +271,20 @@ impl Jellyfin {
                 },
             )
             .await?;
+        // Add-only: anything the user removes from Kinovna Favorites stays removed,
+        // even when it is still favorited in Jellyfin. We also don't remove items the
+        // user never had in Kinovna but that disappeared from Jellyfin favorites.
         let present: HashSet<Uuid> = lists.list_items(list.id).await?.into_iter().collect();
         let mut ours = state::favorites(&self.host, user_id).await?;
-        for id in wanted.iter().filter(|id| !present.contains(id)) {
-            lists.add_to_list(ID, list.id, *id).await?;
-            ours.insert(*id);
-            counts.favorites_added += 1;
-        }
-        let gone: Vec<Uuid> = ours
+        let to_add: Vec<Uuid> = wanted
             .iter()
-            .filter(|id| !wanted.contains(id))
+            .filter(|id| !present.contains(id) && !ours.contains(id))
             .copied()
             .collect();
-        for id in gone {
-            if present.contains(&id) {
-                lists.remove_from_list(ID, list.id, id).await?;
-                counts.favorites_removed += 1;
-            }
-            ours.remove(&id);
+        for id in to_add {
+            lists.add_to_list(ID, list.id, id).await?;
+            ours.insert(id);
+            counts.favorites_added += 1;
         }
         state::set_favorites(&self.host, user_id, &ours).await
     }
