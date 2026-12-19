@@ -323,7 +323,7 @@ impl SubTranslate {
                 result.skipped.push((file.label.clone(), reason.into()));
                 continue;
             };
-            let output = subs::output_path(&source.path, &req.target);
+            let output = subs::output_path(&file.rel_path, &source.path, &req.target);
             if output == source.path {
                 result.skipped.push((
                     file.label.clone(),

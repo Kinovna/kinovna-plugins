@@ -157,31 +157,28 @@ pub fn file_name(path: &str) -> &str {
     path.rsplit('/').next().unwrap_or(path)
 }
 
-/// Path of the translation: the source language is replaced by the target one, flags stay:
-/// `Movie.eng.sdh.srt` → `Movie.cs.sdh.srt`, `Movie.srt` → `Movie.cs.srt`.
-pub fn output_path(source: &str, target: &str) -> String {
-    let (dir, stem, ext) = split(source);
-    let tokens: Vec<&str> = stem.split('.').collect();
-    let mut flags = Vec::new();
-    let mut i = tokens.len() - 1;
-    while i > 0 && (lang_of(tokens[i]).is_some() || is_flag(tokens[i]) || is_track(tokens[i])) {
-        if lang_of(tokens[i]).is_none() {
-            flags.insert(0, tokens[i]);
+/// Path of the translation: always the video name, the target language and the flags of the source, so the
+/// folder watcher attaches it to the video (`Movie.eng.mp4` + `Movie.eng.sdh.srt` → `Movie.eng.cs.sdh.srt`,
+/// `Movie.mkv` + `Movie.en.forced.srt` → `Movie.cs.forced.srt`).
+pub fn output_path(video: &str, source: &str, target: &str) -> String {
+    let (dir, video_stem, _) = split(video);
+    let (_, source_stem, ext) = split(source);
+    let middle = source_stem
+        .strip_prefix(video_stem)
+        .and_then(|rest| rest.strip_prefix('.'))
+        .unwrap_or("");
+    let mut name = format!("{dir}{video_stem}.{}", target.to_ascii_lowercase());
+    for token in middle.split('.').filter(|t| !t.is_empty()) {
+        if lang_of(token).is_none() && (is_flag(token) || is_track(token)) {
+            name.push('.');
+            name.push_str(token);
         }
-        i -= 1;
     }
-    let mut name = tokens[..=i].join(".");
-    name.push('.');
-    name.push_str(&target.to_ascii_lowercase());
-    for flag in flags {
+    if !ext.is_empty() {
         name.push('.');
-        name.push_str(flag);
+        name.push_str(ext);
     }
-    if ext.is_empty() {
-        format!("{dir}{name}")
-    } else {
-        format!("{dir}{name}.{ext}")
-    }
+    name
 }
 
 /// External subtitles next to a video (`Video.en.forced.srt` for `Video.mkv`).
@@ -290,15 +287,30 @@ mod tests {
     use super::*;
 
     #[test]
-    fn output_replaces_language_and_keeps_flags() {
-        assert_eq!(output_path("a/Film.eng.sdh.srt", "cs"), "a/Film.cs.sdh.srt");
-        assert_eq!(output_path("Film.srt", "cs"), "Film.cs.srt");
+    fn output_follows_the_video_name_and_keeps_flags() {
         assert_eq!(
-            output_path("a/b/Film.2020.en.forced.ass", "sk"),
-            "a/b/Film.2020.sk.forced.ass"
+            output_path("a/Film.mkv", "a/Film.eng.sdh.srt", "cs"),
+            "a/Film.cs.sdh.srt"
         );
-        assert_eq!(output_path("Film.track3.srt", "cs"), "Film.cs.track3.srt");
-        assert_eq!(output_path("Film.cs.srt", "cs"), "Film.cs.srt");
+        assert_eq!(output_path("Film.mkv", "Film.srt", "cs"), "Film.cs.srt");
+        assert_eq!(
+            output_path("a/Film.mkv", "a/Film.en.forced.ass", "sk"),
+            "a/Film.sk.forced.ass"
+        );
+        assert_eq!(
+            output_path("Film.mkv", "Film.track3.srt", "cs"),
+            "Film.cs.track3.srt"
+        );
+        assert_eq!(output_path("Film.mkv", "Film.cs.srt", "cs"), "Film.cs.srt");
+        // the video name itself ends with a language (YTS releases)
+        assert_eq!(
+            output_path(
+                "M/Film.2011.[YTS.MX].eng.mp4",
+                "M/Film.2011.[YTS.MX].eng.srt",
+                "cs"
+            ),
+            "M/Film.2011.[YTS.MX].eng.cs.srt"
+        );
     }
 
     #[test]
