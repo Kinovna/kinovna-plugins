@@ -765,6 +765,13 @@ impl Plugin for SubTranslate {
     async fn started(&self, host: &Host) -> ExtResult<()> {
         let engine = Engine::load(host.clone()).await;
         if self.engine.set(Arc::clone(&engine)).is_ok() {
+            // the library index takes a while on a large library: load it before the first click
+            let warm = Arc::clone(&engine);
+            tokio::spawn(async move {
+                if let Err(e) = warm.index.warm(&warm.host).await {
+                    eprintln!("svsub: loading the library index failed: {e}");
+                }
+            });
             tokio::spawn(engine.run());
         }
         Ok(())

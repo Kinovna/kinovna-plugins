@@ -1,6 +1,7 @@
 //! Index of local library files (title → video files in storage). The core gives files only page by page
-//! for the whole library, so the plugin keeps them in memory and refreshes them when they are older than the TTL or a title
-//! is missing.
+//! for the whole library (ordered by the time-ordered file ID), so the plugin loads them once in the background,
+//! then only fetches files newer than the last one it knows, and rebuilds the whole index once a day (moved
+//! and removed files).
 
 use std::time::{Duration, Instant};
 
@@ -11,9 +12,10 @@ use tokio::sync::Mutex;
 use uuid::Uuid;
 
 const PAGE: u32 = 500;
-const TTL: Duration = Duration::from_secs(15 * 60);
-/// A missing title is looked up again at most this often (a fresh title waits for the analysis).
-const MISS_REFRESH: Duration = Duration::from_secs(30);
+/// Full rebuild (moves and removals are not visible incrementally).
+const FULL_TTL: Duration = Duration::from_secs(24 * 60 * 60);
+/// New files are fetched at most this often.
+const NEW_TTL: Duration = Duration::from_secs(20);
 
 #[derive(Debug, Clone)]
 pub struct VideoFile {
@@ -68,6 +70,7 @@ impl VideoFile {
 #[derive(Default)]
 struct State {
     built: Option<Instant>,
+    checked: Option<Instant>,
     files: Vec<VideoFile>,
 }
 
@@ -78,6 +81,7 @@ pub struct Index {
 
 impl Index {
     /// Video files of a title (movie, episode, all episodes of a season or series), sorted by episode.
+    /// The first call after a start waits for the whole library to load.
     pub async fn files(&self, host: &Host, item: &ItemRef) -> ExtResult<Vec<VideoFile>> {
         // a season knows its series only through the host
         let series = if item.kind == ItemKind::Season {
@@ -89,34 +93,48 @@ impl Index {
             None
         };
         let mut state = self.state.lock().await;
-        let fresh = state.built.is_some_and(|b| b.elapsed() < TTL);
-        if !fresh {
-            Self::rebuild(host, &mut state).await?;
-        }
+        Self::refresh(host, &mut state).await?;
         let mut found: Vec<VideoFile> = state
             .files
             .iter()
             .filter(|f| f.belongs(item, series))
             .cloned()
             .collect();
-        if found.is_empty() && state.built.is_some_and(|b| b.elapsed() > MISS_REFRESH) {
-            Self::rebuild(host, &mut state).await?;
-            found = state
-                .files
-                .iter()
-                .filter(|f| f.belongs(item, series))
-                .cloned()
-                .collect();
-        }
         found.sort_by(|a, b| {
             (a.season, a.episode, &a.rel_path).cmp(&(b.season, b.episode, &b.rel_path))
         });
         Ok(found)
     }
 
-    async fn rebuild(host: &Host, state: &mut State) -> ExtResult<()> {
+    /// Loads the index (after a start, or the full rebuild once a day) or only the new files.
+    pub async fn warm(&self, host: &Host) -> ExtResult<usize> {
+        let mut state = self.state.lock().await;
+        Self::refresh(host, &mut state).await?;
+        Ok(state.files.len())
+    }
+
+    async fn refresh(host: &Host, state: &mut State) -> ExtResult<()> {
+        if !state.built.is_some_and(|b| b.elapsed() < FULL_TTL) {
+            let started = Instant::now();
+            state.files = Self::fetch(host, None).await?;
+            state.built = Some(Instant::now());
+            state.checked = state.built;
+            eprintln!(
+                "svsub: library index loaded: {} files in {:.1} s",
+                state.files.len(),
+                started.elapsed().as_secs_f64()
+            );
+        } else if !state.checked.is_some_and(|c| c.elapsed() < NEW_TTL) {
+            let after = state.files.iter().map(|f| f.file_id).max();
+            let new = Self::fetch(host, after).await?;
+            state.files.extend(new);
+            state.checked = Some(Instant::now());
+        }
+        Ok(())
+    }
+
+    async fn fetch(host: &Host, mut after: Option<Uuid>) -> ExtResult<Vec<VideoFile>> {
         let mut files = Vec::new();
-        let mut after = None;
         loop {
             let page = host.library_files(None, after, PAGE).await?;
             // the core may skip a file of a vanished title, so a short page is not the end: until an empty one
@@ -126,8 +144,6 @@ impl Index {
             files.extend(page.into_iter().map(VideoFile::from));
             after = Some(last);
         }
-        state.files = files;
-        state.built = Some(Instant::now());
-        Ok(())
+        Ok(files)
     }
 }
