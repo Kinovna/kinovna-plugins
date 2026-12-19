@@ -1660,6 +1660,41 @@
       ]
     },
     {
+      "id": "svsub",
+      "name": "SubTranslate",
+      "description": "AI translation of subtitles through SubTranslate (svsub.net) with your own AI key (Gemini, OpenAI, Anthropic, DeepSeek): translate the subtitles of a movie, an episode, a season or a whole series from the title page. Translations run in the background, are saved next to the video (Movie.cs.srt) and attached to the title; progress, retries and the queue are on the Subtitle translations page.",
+      "author": "Kinovna",
+      "homepage": "https://svsub.net",
+      "permissions": [
+        "network",
+        "library.read",
+        "files.read",
+        "files.write",
+        "notifications"
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/svsub-v1.0.0/kinovna-plugin-svsub_1.0.0_linux_x86_64.zip",
+              "sha256": "206805ec9c16dfdb7c6de2d2c6321c39b7376db762c375ac1563afd7b1332923"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/svsub-v1.0.0/kinovna-plugin-svsub_1.0.0_windows_x86_64.zip",
+              "sha256": "0818924c9b1e27c7b18717365ca46ae75360ad030cc891c0235530cb539a5546"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "trakt",
       "name": "Trakt",
       "description": "Track what you watch on Trakt: scrobbling, watched titles, playback positions, watchlist, favorites and lists (direction per area), and Trakt IDs for your library.",
