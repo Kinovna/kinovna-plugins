@@ -1,7 +1,7 @@
 {
   "id": "svsub",
   "name": "SubTranslate",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "AI translation of subtitles through SubTranslate (svsub.net) with your own AI key (Gemini, OpenAI, Anthropic, DeepSeek): translate the subtitles of a movie, an episode, a season or a whole series from the title page. Translations run in the background, are saved next to the video (Movie.cs.srt) and attached to the title; progress, retries and the queue are on the Subtitle translations page.",
   "author": "Kinovna",
   "homepage": "https://svsub.net",

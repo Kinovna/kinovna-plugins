@@ -29,6 +29,8 @@ pub struct VideoFile {
     pub episode: Option<u16>,
     /// `Show S01E02`, `Movie (2020)`.
     pub label: String,
+    /// Version label (`4K HDR`, `1080p`).
+    pub version: Option<String>,
 }
 
 impl VideoFile {
@@ -50,6 +52,7 @@ impl VideoFile {
             season: item.season_number,
             episode: item.episode_number,
             label,
+            version: file.label,
             rel_path: file.rel_path,
         }
     }
@@ -104,6 +107,24 @@ impl Index {
             (a.season, a.episode, &a.rel_path).cmp(&(b.season, b.episode, &b.rel_path))
         });
         Ok(found)
+    }
+
+    /// Files of a movie or episode only from memory, without waiting (`None` = the index is still loading):
+    /// for the action form, which has a short time limit.
+    pub fn cached(&self, item: &ItemRef) -> Option<Vec<VideoFile>> {
+        if !matches!(item.kind, ItemKind::Movie | ItemKind::Episode) {
+            return None;
+        }
+        let state = self.state.try_lock().ok()?;
+        state.built?;
+        Some(
+            state
+                .files
+                .iter()
+                .filter(|f| f.item_id == item.id)
+                .cloned()
+                .collect(),
+        )
     }
 
     /// Loads the index (after a start, or the full rebuild once a day) or only the new files.

@@ -88,8 +88,40 @@ struct Request {
     target: String,
     provider: String,
     source: Option<String>,
+    /// A specific subtitle file chosen in the form: video version + file name next to it.
+    pick: Option<(Uuid, String)>,
     prompt: Option<String>,
     overwrite: bool,
+}
+
+/// Prefix of a form value that names a specific subtitle file (`file:<file id>/<name>`).
+const PICK: &str = "file:";
+
+/// External subtitles of the video versions of a movie or episode (for the form), only when the index is loaded.
+async fn version_subtitles(
+    engine: &Engine,
+    item: &ItemRef,
+) -> Vec<(VideoFile, Vec<subs::Sidecar>)> {
+    let Some(files) = engine.index.cached(item) else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    for file in files {
+        let dir = file.rel_path.rsplit_once('/').map_or("", |(d, _)| d);
+        let Ok(entries) = engine.host.list(file.root_id, dir).await else {
+            continue;
+        };
+        let names: Vec<String> = entries
+            .into_iter()
+            .filter(|e| !e.dir)
+            .map(|e| e.name)
+            .collect();
+        let sidecars = subs::sidecars(&file.rel_path, &names);
+        if !sidecars.is_empty() {
+            out.push((file, sidecars));
+        }
+    }
+    out
 }
 
 /// Queueing result: added jobs and skipped files with a reason.
@@ -139,7 +171,13 @@ impl SubTranslate {
     }
 
     /// Form of the action with the user's defaults.
-    async fn translate_action(&self, host: &Host, ctx: &UserCtx, l: Locale) -> UiAction {
+    async fn translate_action(
+        &self,
+        host: &Host,
+        ctx: &UserCtx,
+        l: Locale,
+        versions: &[(VideoFile, Vec<subs::Sidecar>)],
+    ) -> UiAction {
         let get = async |key: &str| {
             host.get_str(ctx.user_id, key)
                 .await
@@ -159,7 +197,6 @@ impl SubTranslate {
                 .map_or(code.to_owned(), |(_, n)| n[l.index()].to_owned())
         };
         let mut sources = vec!["auto".to_owned()];
-        sources.extend(TARGETS.iter().map(|(c, _)| (*c).to_owned()));
         let mut source_labels = vec![
             l.pick([
                 "Automaticky (angličtina, jinak jiný jazyk)",
@@ -168,7 +205,53 @@ impl SubTranslate {
             ])
             .to_owned(),
         ];
-        source_labels.extend(TARGETS.iter().map(|(c, _)| names(c)));
+        let mut source_default = "auto".to_owned();
+        if versions.is_empty() {
+            // a season or series (or the index is loading): choose by language
+            sources.extend(TARGETS.iter().map(|(c, _)| (*c).to_owned()));
+            source_labels.extend(TARGETS.iter().map(|(c, _)| names(c)));
+        } else {
+            // a movie or episode: the specific files next to each version, the recommended one preselected
+            let several = versions.len() > 1;
+            for (video, sidecars) in versions {
+                let best = subs::pick_source(sidecars, &target, None).map(|s| s.path.clone());
+                for sidecar in sidecars {
+                    let name = subs::file_name(&sidecar.path);
+                    let value = format!("{PICK}{}/{name}", video.file_id);
+                    let mut label = name.to_owned();
+                    let mut tags = vec![sidecar.lang.map_or_else(
+                        || {
+                            l.pick(["jazyk neuveden", "jazyk neuvedený", "no language"])
+                                .to_owned()
+                        },
+                        names,
+                    )];
+                    if sidecar.forced {
+                        tags.push("forced".into());
+                    }
+                    if sidecar.sdh {
+                        tags.push("SDH".into());
+                    }
+                    if several {
+                        tags.push(
+                            video
+                                .version
+                                .clone()
+                                .unwrap_or_else(|| subs::file_name(&video.rel_path).to_owned()),
+                        );
+                    }
+                    if best.as_deref() == Some(sidecar.path.as_str()) {
+                        tags.push(l.pick(["doporučeno", "odporúčané", "recommended"]).into());
+                        if source_default == "auto" && !several {
+                            source_default = value.clone();
+                        }
+                    }
+                    label.push_str(&format!(" ({})", tags.join(", ")));
+                    sources.push(value);
+                    source_labels.push(label);
+                }
+            }
+        }
         UiAction {
             id: "translate".into(),
             label: l
@@ -207,13 +290,13 @@ impl SubTranslate {
                         "type": "string",
                         "title": l.pick(["Zdrojové titulky", "Zdrojové titulky", "Source subtitles"]),
                         "description": l.pick([
-                            "Překládají se externí textové titulky vedle videa (srt, vtt, ass, ssa, sub).",
-                            "Prekladajú sa externé textové titulky vedľa videa (srt, vtt, ass, ssa, sub).",
-                            "External text subtitles next to the video are translated (srt, vtt, ass, ssa, sub).",
+                            "Externí textové titulky vedle videa (srt, vtt, ass, ssa, sub). Automaticky = u každé verze ta doporučená.",
+                            "Externé textové titulky vedľa videa (srt, vtt, ass, ssa, sub). Automaticky = pri každej verzii tá odporúčaná.",
+                            "External text subtitles next to the video (srt, vtt, ass, ssa, sub). Automatic = the recommended one of every version.",
                         ]),
                         "enum": sources,
                         "x-enum-labels": source_labels,
-                        "default": "auto",
+                        "default": source_default,
                     },
                     "prompt": {
                         "type": "string",
@@ -283,6 +366,9 @@ impl SubTranslate {
         let mut listings: HashMap<(Uuid, String), Vec<String>> = HashMap::new();
         let mut new_jobs = Vec::new();
         for file in files {
+            if req.pick.as_ref().is_some_and(|(id, _)| *id != file.file_id) {
+                continue;
+            }
             let dir = file
                 .rel_path
                 .rsplit_once('/')
@@ -305,8 +391,11 @@ impl SubTranslate {
             }
             let names = &listings[&key];
             let sidecars = subs::sidecars(&file.rel_path, names);
-            let Some(source) = subs::pick_source(&sidecars, &req.target, req.source.as_deref())
-            else {
+            let chosen = match &req.pick {
+                Some((_, name)) => sidecars.iter().find(|s| subs::file_name(&s.path) == name),
+                None => subs::pick_source(&sidecars, &req.target, req.source.as_deref()),
+            };
+            let Some(source) = chosen else {
                 let reason = if sidecars.is_empty() {
                     l.pick([
                         "nemá externí textové titulky",
@@ -495,8 +584,17 @@ impl SubTranslate {
                 "unsupported provider {provider}"
             )));
         }
-        let source = trimmed(input.source).filter(|s| s != "auto");
-        if source
+        let mut source = trimmed(input.source).filter(|s| s != "auto");
+        let mut pick = None;
+        if let Some(value) = source.as_deref().and_then(|s| s.strip_prefix(PICK)) {
+            let (id, name) = value
+                .split_once('/')
+                .and_then(|(id, name)| Some((id.parse::<Uuid>().ok()?, name.to_owned())))
+                .filter(|(_, name)| !name.is_empty() && !name.contains(['/', '\\']))
+                .ok_or_else(|| ExtError::Invalid("invalid subtitle file".into()))?;
+            pick = Some((id, name));
+            source = None;
+        } else if source
             .as_deref()
             .is_some_and(|s| subs::lang_of(s).is_none())
         {
@@ -522,6 +620,7 @@ impl SubTranslate {
             target,
             provider,
             source,
+            pick,
             prompt,
             overwrite: input.overwrite,
         };
@@ -791,7 +890,8 @@ impl Plugin for SubTranslate {
             return Ok(Vec::new());
         };
         let l = locale(&ctx);
-        let mut actions = vec![self.translate_action(host, &ctx, l).await];
+        let versions = version_subtitles(engine, &item).await;
+        let mut actions = vec![self.translate_action(host, &ctx, l, &versions).await];
         let jobs: Vec<Job> = Self::item_jobs(engine, host, &item)
             .await
             .into_iter()
