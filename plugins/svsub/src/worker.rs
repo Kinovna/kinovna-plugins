@@ -213,9 +213,26 @@ impl Engine {
         }
     }
 
-    /// `POST /jobs`. The state `uploading` is saved BEFORE sending: if the connection or the plugin fails
-    /// between sending and the response, the next attempt first looks up whether the job was created (POST is not idempotent).
-    async fn upload(&self, cfg: &Settings, job: &mut Job, token: &str) -> Step {
+    /// Source subtitles as text: a track through the server, otherwise the file next to the video.
+    /// `None` = the job was failed or postponed.
+    async fn source_text(&self, cfg: &Settings, job: &mut Job) -> Option<(String, &'static str)> {
+        if let Some(track) = job.source_track.clone() {
+            return match self.host.subtitle_text(&track).await {
+                Ok(t) => Some((t.text, "utf-8")),
+                Err(ExtError::NotFound) => {
+                    self.fail(job, Note::new("source_missing", None)).await;
+                    None
+                }
+                Err(ExtError::Invalid(e)) => {
+                    self.fail(job, Note::new("file_error", e)).await;
+                    None
+                }
+                Err(e) => {
+                    self.transient(job, &e.to_string()).await;
+                    None
+                }
+            };
+        }
         let content = match self
             .host
             .read(job.root_id, &job.source_path, MAX_SOURCE)
@@ -224,18 +241,13 @@ impl Engine {
             Ok(c) => c,
             Err(ExtError::NotFound) => {
                 self.fail(job, Note::new("source_missing", None)).await;
-                return Step::Keep;
+                return None;
             }
             Err(e) => {
                 self.transient(job, &e.to_string()).await;
-                return Step::Keep;
+                return None;
             }
         };
-        if !job.overwrite && self.exists(job.root_id, &job.output_path).await {
-            let name = subs::file_name(&job.output_path).to_owned();
-            self.fail(job, Note::new("output_exists", name)).await;
-            return Step::Keep;
-        }
         let bytes = match base64::engine::general_purpose::STANDARD.decode(&content.data_base64) {
             Ok(b) if !content.truncated => b,
             _ => {
@@ -247,10 +259,24 @@ impl Engine {
                     ),
                 )
                 .await;
-                return Step::Keep;
+                return None;
             }
         };
         let (text, encoding) = subs::decode(&bytes);
+        Some((text, encoding))
+    }
+
+    /// `POST /jobs`. The state `uploading` is saved BEFORE sending: if the connection or the plugin fails
+    /// between sending and the response, the next attempt first looks up whether the job was created (POST is not idempotent).
+    async fn upload(&self, cfg: &Settings, job: &mut Job, token: &str) -> Step {
+        if !job.overwrite && self.exists(job.root_id, &job.output_path).await {
+            let name = subs::file_name(&job.output_path).to_owned();
+            self.fail(job, Note::new("output_exists", name)).await;
+            return Step::Keep;
+        }
+        let Some((text, encoding)) = self.source_text(cfg, job).await else {
+            return Step::Keep;
+        };
         if text.len() > cfg.max_upload {
             self.fail(
                 job,
@@ -568,7 +594,7 @@ impl Engine {
         self.notify_owner(job).await;
     }
 
-    async fn exists(&self, root_id: Uuid, path: &str) -> bool {
+    pub async fn exists(&self, root_id: Uuid, path: &str) -> bool {
         self.host.stat(root_id, path).await.is_ok()
     }
 

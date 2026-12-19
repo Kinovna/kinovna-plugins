@@ -62,6 +62,10 @@ pub struct Job {
     /// Source subtitles and the translation (relative paths in the root).
     pub source_path: String,
     pub output_path: String,
+    /// Track of the version (`emb_…`/`ext_…`) read through `host.files.subtitle_text`; then
+    /// `source_path` only names it (the file name sent to svsub.net).
+    #[serde(default)]
+    pub source_track: Option<String>,
     pub provider: String,
     pub target_lang: String,
     #[serde(default)]

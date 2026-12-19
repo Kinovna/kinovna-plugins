@@ -138,7 +138,7 @@ fn is_track(token: &str) -> bool {
 }
 
 /// Splits `dir/name.ext` → (`dir/` or empty, name without extension, extension).
-fn split(path: &str) -> (&str, &str, &str) {
+pub fn split(path: &str) -> (&str, &str, &str) {
     let (dir, file) = match path.rfind('/') {
         Some(i) => path.split_at(i + 1),
         None => ("", path),

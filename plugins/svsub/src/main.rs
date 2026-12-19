@@ -30,7 +30,7 @@ use kinovna_extensions::notify::{Notifier, Notify};
 use kinovna_extensions::subtitle::{SubtitleCandidate, SubtitleFile};
 use kinovna_extensions::tasks::TaskOutcome;
 use kinovna_extensions::types::{FileRef, ItemKind, ItemRef, JsonSchema, Lang, UserCtx};
-use kinovna_extensions::ui::{ActionResult, UiAction};
+use kinovna_extensions::ui::{ActionResult, TrackAction, TrackTarget, UiAction};
 use kinovna_plugin_sdk::protocol::{PageArea, PageSpec, permissions};
 use kinovna_plugin_sdk::{
     Capabilities, ExtError, ExtResult, Host, PermissionSpec, Plugin, PluginInfo, TaskRun, TaskSpec,
@@ -97,6 +97,178 @@ struct Request {
 /// Prefix of a form value that names a specific subtitle file (`file:<file id>/<name>`).
 const PICK: &str = "file:";
 
+/// The user's defaults for the form (target language, provider, prompt).
+struct Defaults {
+    target: String,
+    provider: String,
+    prompt: String,
+}
+
+impl Defaults {
+    async fn load(host: &Host, ctx: &UserCtx) -> Self {
+        let get = async |key: &str| {
+            host.get_str(ctx.user_id, key)
+                .await
+                .ok()
+                .flatten()
+                .filter(|v| !v.is_empty())
+        };
+        Self {
+            target: get(settings::TARGET).await.unwrap_or_else(|| "cs".into()),
+            provider: get(settings::PROVIDER)
+                .await
+                .unwrap_or_else(|| "gemini".into()),
+            prompt: get(settings::PROMPT).await.unwrap_or_default(),
+        }
+    }
+}
+
+fn lang_name(l: Locale, code: &str) -> String {
+    TARGETS
+        .iter()
+        .find(|(c, _)| *c == code)
+        .map_or(code.to_owned(), |(_, n)| n[l.index()].to_owned())
+}
+
+/// The translation form: target, provider, the source choice (item form only), prompt, overwrite.
+fn form(l: Locale, defaults: &Defaults, source: Option<Value>) -> JsonSchema {
+    let mut properties = json!({
+        "target": {
+            "type": "string",
+            "title": l.pick(["Cílový jazyk", "Cieľový jazyk", "Target language"]),
+            "enum": TARGETS.iter().map(|(c, _)| *c).collect::<Vec<_>>(),
+            "x-enum-labels": TARGETS.iter().map(|(c, _)| lang_name(l, c)).collect::<Vec<_>>(),
+            "default": defaults.target,
+        },
+        "provider": {
+            "type": "string",
+            "title": l.pick(["AI provider", "AI provider", "AI provider"]),
+            "description": l.pick([
+                "Klíč pro providera musíš mít uložený na svsub.net (Nastavení).",
+                "Kľúč pre providera musíš mať uložený na svsub.net (Nastavenia).",
+                "You need the provider's key saved on svsub.net (Settings).",
+            ]),
+            "enum": PROVIDERS,
+            "x-enum-labels": ["Gemini", "OpenAI", "Anthropic", "DeepSeek"],
+            "default": defaults.provider,
+        },
+        "prompt": {
+            "type": "string",
+            "title": l.pick([
+                "Instrukce pro překlad (volitelné)",
+                "Inštrukcie pre preklad (voliteľné)",
+                "Translation instructions (optional)",
+            ]),
+            "description": l.pick([
+                "Např.: Postavy si tykají. Jména nepřekládej. Prázdné = obecný prompt z Nastavení na svsub.net.",
+                "Napr.: Postavy si tykajú. Mená neprekladaj. Prázdne = všeobecný prompt z Nastavení na svsub.net.",
+                "E.g.: The characters use informal speech. Do not translate names. Empty = the general prompt from svsub.net settings.",
+            ]),
+            "x-multiline": true,
+            "maxLength": MAX_PROMPT,
+            "default": defaults.prompt,
+        },
+        "overwrite": {
+            "type": "boolean",
+            "title": l.pick([
+                "Přepsat existující překlady",
+                "Prepísať existujúce preklady",
+                "Overwrite existing translations",
+            ]),
+            "default": false,
+        }
+    });
+    let mut order = vec!["target", "provider"];
+    if let Some(source) = source {
+        properties["source"] = source;
+        order.push("source");
+    }
+    order.extend(["prompt", "overwrite"]);
+    JsonSchema(json!({
+        "type": "object",
+        "required": ["target", "provider"],
+        "x-order": order,
+        "properties": properties,
+    }))
+}
+
+/// Checks the form input (token, language, provider, source, prompt).
+async fn parse_request(
+    engine: &Engine,
+    host: &Host,
+    ctx: &UserCtx,
+    l: Locale,
+    input: Value,
+) -> ExtResult<Request> {
+    if engine.token(ctx.user_id).await.is_none() {
+        return Err(ExtError::Invalid(no_token(l)));
+    }
+    let input: TranslateInput = serde_json::from_value(input).unwrap_or(TranslateInput {
+        target: None,
+        provider: None,
+        source: None,
+        prompt: None,
+        overwrite: false,
+    });
+    let defaults = Defaults::load(host, ctx).await;
+    let target = match trimmed(input.target) {
+        Some(t) => t,
+        None => defaults.target,
+    };
+    if !TARGETS.iter().any(|(c, _)| *c == target) {
+        return Err(ExtError::Invalid(format!("unsupported language {target}")));
+    }
+    let provider = match trimmed(input.provider) {
+        Some(p) => p,
+        None => defaults.provider,
+    };
+    if !PROVIDERS.contains(&provider.as_str()) {
+        return Err(ExtError::Invalid(format!(
+            "unsupported provider {provider}"
+        )));
+    }
+    let mut source = trimmed(input.source).filter(|s| s != "auto");
+    let mut pick = None;
+    if let Some(value) = source.as_deref().and_then(|s| s.strip_prefix(PICK)) {
+        let (id, name) = value
+            .split_once('/')
+            .and_then(|(id, name)| Some((id.parse::<Uuid>().ok()?, name.to_owned())))
+            .filter(|(_, name)| !name.is_empty() && !name.contains(['/', '\\']))
+            .ok_or_else(|| ExtError::Invalid("invalid subtitle file".into()))?;
+        pick = Some((id, name));
+        source = None;
+    } else if source
+        .as_deref()
+        .is_some_and(|s| subs::lang_of(s).is_none())
+    {
+        return Err(ExtError::Invalid("unsupported source language".into()));
+    }
+    let prompt = trimmed(input.prompt);
+    if prompt
+        .as_ref()
+        .is_some_and(|p| p.chars().count() > MAX_PROMPT)
+    {
+        return Err(ExtError::Invalid(fill(
+            l.pick([
+                "Instrukce mohou mít max {0} znaků.",
+                "Inštrukcie môžu mať max {0} znakov.",
+                "Instructions may have at most {0} characters.",
+            ]),
+            &[&MAX_PROMPT.to_string()],
+        )));
+    }
+    Ok(Request {
+        user_id: ctx.user_id,
+        lang: ctx.lang.as_ref().map(|l| l.0.clone()),
+        target,
+        provider,
+        source,
+        pick,
+        prompt,
+        overwrite: input.overwrite,
+    })
+}
+
 /// External subtitles of the video versions of a movie or episode (for the form), only when the index is loaded.
 async fn version_subtitles(
     engine: &Engine,
@@ -122,6 +294,16 @@ async fn version_subtitles(
         }
     }
     out
+}
+
+/// A checked translation waiting to be added to the store.
+struct NewJob {
+    file: VideoFile,
+    source: String,
+    source_lang: Option<&'static str>,
+    output: String,
+    /// Track of the version (`emb_…`/`ext_…`) instead of the file next to the video.
+    track: Option<String>,
 }
 
 /// Queueing result: added jobs and skipped files with a reason.
@@ -178,24 +360,9 @@ impl SubTranslate {
         l: Locale,
         versions: &[(VideoFile, Vec<subs::Sidecar>)],
     ) -> UiAction {
-        let get = async |key: &str| {
-            host.get_str(ctx.user_id, key)
-                .await
-                .ok()
-                .flatten()
-                .filter(|v| !v.is_empty())
-        };
-        let target = get(settings::TARGET).await.unwrap_or_else(|| "cs".into());
-        let provider = get(settings::PROVIDER)
-            .await
-            .unwrap_or_else(|| "gemini".into());
-        let prompt = get(settings::PROMPT).await.unwrap_or_default();
-        let names = |code: &str| {
-            TARGETS
-                .iter()
-                .find(|(c, _)| *c == code)
-                .map_or(code.to_owned(), |(_, n)| n[l.index()].to_owned())
-        };
+        let defaults = Defaults::load(host, ctx).await;
+        let target = defaults.target.clone();
+        let names = |code: &str| lang_name(l, code);
         let mut sources = vec!["auto".to_owned()];
         let mut source_labels = vec![
             l.pick([
@@ -252,6 +419,18 @@ impl SubTranslate {
                 }
             }
         }
+        let source = json!({
+            "type": "string",
+            "title": l.pick(["Zdrojové titulky", "Zdrojové titulky", "Source subtitles"]),
+            "description": l.pick([
+                "Externí textové titulky vedle videa (srt, vtt, ass, ssa, sub). Automaticky = u každé verze ta doporučená. Vložené stopy přeložíš ikonou u stopy v sekci Stopy.",
+                "Externé textové titulky vedľa videa (srt, vtt, ass, ssa, sub). Automaticky = pri každej verzii tá odporúčaná. Vložené stopy preložíš ikonou pri stope v sekcii Stopy.",
+                "External text subtitles next to the video (srt, vtt, ass, ssa, sub). Automatic = the recommended one of every version. Embedded tracks are translated with the icon next to the track in Tracks.",
+            ]),
+            "enum": sources,
+            "x-enum-labels": source_labels,
+            "default": source_default,
+        });
         UiAction {
             id: "translate".into(),
             label: l
@@ -262,69 +441,7 @@ impl SubTranslate {
                 ])
                 .into(),
             icon: Some("captions".into()),
-            input_schema: Some(JsonSchema(json!({
-                "type": "object",
-                "required": ["target", "provider"],
-                "x-order": ["target", "provider", "source", "prompt", "overwrite"],
-                "properties": {
-                    "target": {
-                        "type": "string",
-                        "title": l.pick(["Cílový jazyk", "Cieľový jazyk", "Target language"]),
-                        "enum": TARGETS.iter().map(|(c, _)| *c).collect::<Vec<_>>(),
-                        "x-enum-labels": TARGETS.iter().map(|(c, _)| names(c)).collect::<Vec<_>>(),
-                        "default": target,
-                    },
-                    "provider": {
-                        "type": "string",
-                        "title": l.pick(["AI provider", "AI provider", "AI provider"]),
-                        "description": l.pick([
-                            "Klíč pro providera musíš mít uložený na svsub.net (Nastavení).",
-                            "Kľúč pre providera musíš mať uložený na svsub.net (Nastavenia).",
-                            "You need the provider's key saved on svsub.net (Settings).",
-                        ]),
-                        "enum": PROVIDERS,
-                        "x-enum-labels": ["Gemini", "OpenAI", "Anthropic", "DeepSeek"],
-                        "default": provider,
-                    },
-                    "source": {
-                        "type": "string",
-                        "title": l.pick(["Zdrojové titulky", "Zdrojové titulky", "Source subtitles"]),
-                        "description": l.pick([
-                            "Externí textové titulky vedle videa (srt, vtt, ass, ssa, sub). Automaticky = u každé verze ta doporučená.",
-                            "Externé textové titulky vedľa videa (srt, vtt, ass, ssa, sub). Automaticky = pri každej verzii tá odporúčaná.",
-                            "External text subtitles next to the video (srt, vtt, ass, ssa, sub). Automatic = the recommended one of every version.",
-                        ]),
-                        "enum": sources,
-                        "x-enum-labels": source_labels,
-                        "default": source_default,
-                    },
-                    "prompt": {
-                        "type": "string",
-                        "title": l.pick([
-                            "Instrukce pro překlad (volitelné)",
-                            "Inštrukcie pre preklad (voliteľné)",
-                            "Translation instructions (optional)",
-                        ]),
-                        "description": l.pick([
-                            "Např.: Postavy si tykají. Jména nepřekládej. Prázdné = obecný prompt z Nastavení na svsub.net.",
-                            "Napr.: Postavy si tykajú. Mená neprekladaj. Prázdne = všeobecný prompt z Nastavení na svsub.net.",
-                            "E.g.: The characters use informal speech. Do not translate names. Empty = the general prompt from svsub.net settings.",
-                        ]),
-                        "x-multiline": true,
-                        "maxLength": MAX_PROMPT,
-                        "default": prompt,
-                    },
-                    "overwrite": {
-                        "type": "boolean",
-                        "title": l.pick([
-                            "Přepsat existující překlady",
-                            "Prepísať existujúce preklady",
-                            "Overwrite existing translations",
-                        ]),
-                        "default": false,
-                    }
-                }
-            }))),
+            input_schema: Some(form(l, &defaults, Some(source))),
         }
     }
 
@@ -439,12 +556,37 @@ impl SubTranslate {
                 ));
                 continue;
             }
-            new_jobs.push((file, source.path.clone(), source.lang, output));
+            new_jobs.push(NewJob {
+                file,
+                source: source.path.clone(),
+                source_lang: source.lang,
+                output,
+                track: None,
+            });
         }
+        Self::push_jobs(engine, req, new_jobs, &mut result).await?;
+        Ok(result)
+    }
+
+    /// Adds the checked jobs (skips those already translating the same source into the same language).
+    async fn push_jobs(
+        engine: &Engine,
+        req: &Request,
+        new_jobs: Vec<NewJob>,
+        result: &mut Queued,
+    ) -> ExtResult<()> {
+        let l = Locale::parse(req.lang.as_deref());
 
         let mut store = engine.store.lock().await;
         let now = OffsetDateTime::now_utc();
-        for (file, source, source_lang, output) in new_jobs {
+        for NewJob {
+            file,
+            source,
+            source_lang,
+            output,
+            track,
+        } in new_jobs
+        {
             if store.running(file.root_id, &source, &req.target) {
                 result.skipped.push((
                     file.label.clone(),
@@ -478,6 +620,7 @@ impl SubTranslate {
                     .clone()
                     .or_else(|| source_lang.filter(|l| *l != "und").map(str::to_owned)),
                 system_prompt: req.prompt.clone(),
+                source_track: track,
                 overwrite: req.overwrite,
                 remote_id: None,
                 status: Status::Queued,
@@ -503,6 +646,104 @@ impl SubTranslate {
             drop(store);
             engine.wake();
         }
+        Ok(())
+    }
+
+    /// A translation of one track of a version (`Tracks` in the version detail).
+    async fn enqueue_track(
+        engine: &Engine,
+        item: &ItemRef,
+        track: &TrackTarget,
+        req: &Request,
+    ) -> ExtResult<Queued> {
+        let l = Locale::parse(req.lang.as_deref());
+        let (Some(root_id), Some(rel_path)) = (track.root_id, track.rel_path.clone()) else {
+            return Err(ExtError::Invalid(
+                l.pick([
+                    "Překládat jde jen titulky verze z úložiště.",
+                    "Prekladať sa dajú len titulky verzie z úložiska.",
+                    "Only subtitles of a version in storage can be translated.",
+                ])
+                .into(),
+            ));
+        };
+        if !track.text {
+            return Err(ExtError::Invalid(
+                l.pick([
+                    "Obrázkové titulky (PGS, VobSub) přeložit nejde.",
+                    "Obrázkové titulky (PGS, VobSub) sa preložiť nedajú.",
+                    "Picture subtitles (PGS, VobSub) cannot be translated.",
+                ])
+                .into(),
+            ));
+        }
+        let source_lang = track.language.as_deref().and_then(subs::lang_of);
+        if source_lang == Some(req.target.as_str()) {
+            return Err(ExtError::Invalid(
+                l.pick([
+                    "Titulky už jsou v cílovém jazyce.",
+                    "Titulky už sú v cieľovom jazyku.",
+                    "The subtitles are already in the target language.",
+                ])
+                .into(),
+            ));
+        }
+        // the name the track is known by (sent to svsub.net): the video, language, flags, format
+        let (dir, stem, _) = subs::split(&rel_path);
+        let mut source = format!("{dir}{stem}");
+        for token in [
+            track.language.as_deref(),
+            track.forced.then_some("forced"),
+            track.sdh.then_some("sdh"),
+        ]
+        .into_iter()
+        .flatten()
+        {
+            source.push('.');
+            source.push_str(token);
+        }
+        let format = if matches!(track.codec.as_str(), "ass" | "ssa") {
+            "ass"
+        } else {
+            "vtt"
+        };
+        source.push('.');
+        source.push_str(format);
+        let output = subs::output_path(&rel_path, &source, &req.target);
+        if !req.overwrite && engine.exists(root_id, &output).await {
+            return Err(ExtError::Invalid(fill(
+                l.pick([
+                    "Překlad už existuje ({0}). Zapni Přepsat existující překlady.",
+                    "Preklad už existuje ({0}). Zapni Prepísať existujúce preklady.",
+                    "The translation already exists ({0}). Turn on Overwrite existing translations.",
+                ]),
+                &[subs::file_name(&output)],
+            )));
+        }
+        let file = engine
+            .index
+            .cached(item)
+            .and_then(|files| files.into_iter().find(|f| f.file_id == track.file_id))
+            .unwrap_or_else(|| VideoFile {
+                file_id: track.file_id,
+                root_id,
+                rel_path: rel_path.clone(),
+                item_id: item.id,
+                series_id: None,
+                season: item.season_number,
+                episode: item.episode_number,
+                label: item.title.clone(),
+                version: None,
+            });
+        let mut result = Queued::default();
+        let job = NewJob {
+            file,
+            source,
+            source_lang,
+            output,
+            track: Some(track.track_ref.clone()),
+        };
+        Self::push_jobs(engine, req, vec![job], &mut result).await?;
         Ok(result)
     }
 
@@ -549,81 +790,7 @@ impl SubTranslate {
     ) -> ExtResult<ActionResult> {
         let l = locale(ctx);
         let engine = Arc::clone(self.engine()?);
-        if engine.token(ctx.user_id).await.is_none() {
-            return Err(ExtError::Invalid(no_token(l)));
-        }
-        let input: TranslateInput = serde_json::from_value(input).unwrap_or(TranslateInput {
-            target: None,
-            provider: None,
-            source: None,
-            prompt: None,
-            overwrite: false,
-        });
-        let get = async |key: &str| {
-            host.get_str(ctx.user_id, key)
-                .await
-                .ok()
-                .flatten()
-                .filter(|v| !v.is_empty())
-        };
-        let target = match trimmed(input.target) {
-            Some(t) => t,
-            None => get(settings::TARGET).await.unwrap_or_else(|| "cs".into()),
-        };
-        if !TARGETS.iter().any(|(c, _)| *c == target) {
-            return Err(ExtError::Invalid(format!("unsupported language {target}")));
-        }
-        let provider = match trimmed(input.provider) {
-            Some(p) => p,
-            None => get(settings::PROVIDER)
-                .await
-                .unwrap_or_else(|| "gemini".into()),
-        };
-        if !PROVIDERS.contains(&provider.as_str()) {
-            return Err(ExtError::Invalid(format!(
-                "unsupported provider {provider}"
-            )));
-        }
-        let mut source = trimmed(input.source).filter(|s| s != "auto");
-        let mut pick = None;
-        if let Some(value) = source.as_deref().and_then(|s| s.strip_prefix(PICK)) {
-            let (id, name) = value
-                .split_once('/')
-                .and_then(|(id, name)| Some((id.parse::<Uuid>().ok()?, name.to_owned())))
-                .filter(|(_, name)| !name.is_empty() && !name.contains(['/', '\\']))
-                .ok_or_else(|| ExtError::Invalid("invalid subtitle file".into()))?;
-            pick = Some((id, name));
-            source = None;
-        } else if source
-            .as_deref()
-            .is_some_and(|s| subs::lang_of(s).is_none())
-        {
-            return Err(ExtError::Invalid("unsupported source language".into()));
-        }
-        let prompt = trimmed(input.prompt);
-        if prompt
-            .as_ref()
-            .is_some_and(|p| p.chars().count() > MAX_PROMPT)
-        {
-            return Err(ExtError::Invalid(fill(
-                l.pick([
-                    "Instrukce mohou mít max {0} znaků.",
-                    "Inštrukcie môžu mať max {0} znakov.",
-                    "Instructions may have at most {0} characters.",
-                ]),
-                &[&MAX_PROMPT.to_string()],
-            )));
-        }
-        let req = Request {
-            user_id: ctx.user_id,
-            lang: ctx.lang.as_ref().map(|l| l.0.clone()),
-            target,
-            provider,
-            source,
-            pick,
-            prompt,
-            overwrite: input.overwrite,
-        };
+        let req = parse_request(&engine, host, ctx, l, input).await?;
 
         // the library index and folder listings may take longer than the action limit (a large series)
         let work = {
@@ -836,6 +1003,7 @@ impl Plugin for SubTranslate {
             }],
             capabilities: Capabilities {
                 item_actions: true,
+                track_actions: true,
                 subtitles: true,
                 user_settings_check: true,
                 tasks: vec![TaskSpec {
@@ -1001,6 +1169,66 @@ impl Plugin for SubTranslate {
             }
             _ => Err(ExtError::NotFound),
         }
+    }
+
+    async fn track_actions(
+        &self,
+        host: &Host,
+        ctx: UserCtx,
+        _item: ItemRef,
+    ) -> ExtResult<Vec<TrackAction>> {
+        if !ctx.can(USE) || self.engine().is_err() {
+            return Ok(Vec::new());
+        }
+        let l = locale(&ctx);
+        let defaults = Defaults::load(host, &ctx).await;
+        Ok(vec![TrackAction {
+            action: UiAction {
+                id: "translate".into(),
+                label: l
+                    .pick([
+                        "Přeložit tyto titulky (AI)",
+                        "Preložiť tieto titulky (AI)",
+                        "Translate these subtitles (AI)",
+                    ])
+                    .into(),
+                icon: Some("languages".into()),
+                input_schema: Some(form(l, &defaults, None)),
+            },
+            kinds: vec!["subtitle".into()],
+            text_only: true,
+        }])
+    }
+
+    async fn invoke_track_action(
+        &self,
+        host: &Host,
+        ctx: UserCtx,
+        action_id: String,
+        item: ItemRef,
+        track: TrackTarget,
+        input: Value,
+    ) -> ExtResult<ActionResult> {
+        if !ctx.can(USE) {
+            return Err(ExtError::Unauthorized("forbidden".into()));
+        }
+        if action_id != "translate" {
+            return Err(ExtError::NotFound);
+        }
+        let l = locale(&ctx);
+        let engine = Arc::clone(self.engine()?);
+        let req = parse_request(&engine, host, &ctx, l, input).await?;
+        let queued = Self::enqueue_track(&engine, &item, &track, &req).await?;
+        if queued.added == 0 {
+            let reason = queued.skipped.first().map(|(_, r)| r.clone());
+            return Err(ExtError::Invalid(
+                reason.unwrap_or_else(|| Self::summary(l, &queued)),
+            ));
+        }
+        Ok(ActionResult {
+            message: Some(Self::summary(l, &queued)),
+            refresh: true,
+        })
     }
 
     async fn run_task(&self, host: &Host, task: TaskRun) -> ExtResult<TaskOutcome> {
