@@ -212,6 +212,40 @@ importers:
         specifier: ^8.3.0
         version: 8.4.0(jiti@2.7.0)
 
+  plugins/svsub/ui-src:
+    dependencies:
+      '@kinovna/plugin-ui':
+        specifier: github:Kinovna/kinovna-sdk#master&path:js/plugin-ui
+        version: https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/5ab2edb654582d1fece1840892474966f9fb430f#path:js/plugin-ui(@lucide/svelte@1.94.0(svelte@5.59.2))(svelte@5.59.2)
+      '@lucide/svelte':
+        specifier: latest
+        version: 1.94.0(svelte@5.59.2)
+    devDependencies:
+      '@sveltejs/vite-plugin-svelte':
+        specifier: ^7.2.0
+        version: 7.3.2(svelte@5.59.2)(vite@8.4.0(jiti@2.7.0))
+      '@tailwindcss/vite':
+        specifier: latest
+        version: 4.3.5(vite@8.4.0(jiti@2.7.0))
+      '@tsconfig/svelte':
+        specifier: ^5.0.4
+        version: 5.0.9
+      svelte:
+        specifier: ^5.57.2
+        version: 5.59.2
+      svelte-check:
+        specifier: ^4.6.0
+        version: 4.7.8(picomatch@4.0.7)(svelte@5.59.2)(typescript@6.0.3)
+      tailwindcss:
+        specifier: latest
+        version: 4.3.5
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vite:
+        specifier: ^8.3.0
+        version: 8.4.0(jiti@2.7.0)
+
 packages:
 
   '@jridgewell/gen-mapping@0.3.13':
@@ -237,8 +271,20 @@ packages:
       '@lucide/svelte': '*'
       svelte: ^5.0.0
 
+  '@kinovna/plugin-ui@https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/5ab2edb654582d1fece1840892474966f9fb430f#path:js/plugin-ui':
+    resolution: {path: js/plugin-ui, tarball: https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/5ab2edb654582d1fece1840892474966f9fb430f}
+    version: 0.1.0
+    peerDependencies:
+      '@lucide/svelte': '*'
+      svelte: ^5.0.0
+
   '@lucide/svelte@1.84.0':
     resolution: {integrity: sha512-MdC8yG6N0Qc0vYlPa44KnFQ7Uaduy+YVsaNQy31C1gMvXTjyUTGvw/WlGfJLdnC11FM0jN4XSqPiwb1dZj9piw==}
+    peerDependencies:
+      svelte: ^5
+
+  '@lucide/svelte@1.94.0':
+    resolution: {integrity: sha512-mS8AiC38M0lZ25gve4k4Fyw9K5ATWZlcbTOSRoaXsxqXTcVH0Xkxek7Pdk84Kac3sl7FXQn1wK/ItvCFD4ufyg==}
     peerDependencies:
       svelte: ^5
 
@@ -774,7 +820,16 @@ snapshots:
       '@lucide/svelte': 1.84.0(svelte@5.59.2)
       svelte: 5.59.2
 
+  '@kinovna/plugin-ui@https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/5ab2edb654582d1fece1840892474966f9fb430f#path:js/plugin-ui(@lucide/svelte@1.94.0(svelte@5.59.2))(svelte@5.59.2)':
+    dependencies:
+      '@lucide/svelte': 1.94.0(svelte@5.59.2)
+      svelte: 5.59.2
+
   '@lucide/svelte@1.84.0(svelte@5.59.2)':
+    dependencies:
+      svelte: 5.59.2
+
+  '@lucide/svelte@1.94.0(svelte@5.59.2)':
     dependencies:
       svelte: 5.59.2
 
