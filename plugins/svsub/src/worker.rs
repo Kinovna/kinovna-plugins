@@ -118,6 +118,15 @@ impl Engine {
 
     /// Worker loop: due jobs every 2 s or right after waking up (a new job, a retry).
     pub async fn run(self: Arc<Self>) {
+        let index = Arc::clone(&self);
+        tokio::spawn(async move {
+            loop {
+                tokio::time::sleep(Duration::from_secs(60 * 60)).await;
+                if let Err(e) = index.index.rebuild_if_stale(&index.host).await {
+                    eprintln!("svsub: rebuilding the library index failed: {e}");
+                }
+            }
+        });
         loop {
             self.process_due().await;
             tokio::select! {

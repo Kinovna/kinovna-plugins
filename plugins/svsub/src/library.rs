@@ -1,7 +1,7 @@
 //! Index of local library files (title → video files in storage). The core gives files only page by page
 //! for the whole library (ordered by the time-ordered file ID), so the plugin loads them once in the background,
-//! then only fetches files newer than the last one it knows, and rebuilds the whole index once a day (moved
-//! and removed files).
+//! then only fetches files newer than the last one it knows, and rebuilds the whole index once a day in the
+//! background (moved and removed files).
 
 use std::time::{Duration, Instant};
 
@@ -113,8 +113,33 @@ impl Index {
         Ok(state.files.len())
     }
 
+    /// Daily full rebuild (moved and removed files) without blocking lookups: loaded aside, then swapped.
+    pub async fn rebuild_if_stale(&self, host: &Host) -> ExtResult<()> {
+        let stale = {
+            let state = self.state.lock().await;
+            state.built.is_some_and(|b| b.elapsed() >= FULL_TTL)
+        };
+        if !stale {
+            return Ok(());
+        }
+        let started = Instant::now();
+        let mut files = Self::fetch(host, None).await?;
+        let mut state = self.state.lock().await;
+        let after = files.iter().map(|f| f.file_id).max();
+        files.extend(Self::fetch(host, after).await?);
+        state.files = files;
+        state.built = Some(Instant::now());
+        state.checked = state.built;
+        eprintln!(
+            "svsub: library index rebuilt: {} files in {:.1} s",
+            state.files.len(),
+            started.elapsed().as_secs_f64()
+        );
+        Ok(())
+    }
+
     async fn refresh(host: &Host, state: &mut State) -> ExtResult<()> {
-        if !state.built.is_some_and(|b| b.elapsed() < FULL_TTL) {
+        if state.built.is_none() {
             let started = Instant::now();
             state.files = Self::fetch(host, None).await?;
             state.built = Some(Instant::now());

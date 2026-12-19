@@ -182,6 +182,7 @@ impl SubTranslate {
             input_schema: Some(JsonSchema(json!({
                 "type": "object",
                 "required": ["target", "provider"],
+                "x-order": ["target", "provider", "source", "prompt", "overwrite"],
                 "properties": {
                     "target": {
                         "type": "string",
