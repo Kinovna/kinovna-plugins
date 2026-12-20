@@ -20,8 +20,9 @@ use crate::error::{ApiError, ApiResult};
 use crate::ids::{self, MOVIES_VIEW, SERIES_VIEW, jf};
 use crate::sessions::Session;
 
-/// Jellyfin version the API corresponds to (clients check the minimum).
-pub const JELLYFIN_VERSION: &str = "10.10.7";
+/// Jellyfin version the API corresponds to (clients check the minimum: the Android TV app
+/// 0.20 with jellyfin-sdk-kotlin 1.8 refuses anything below 10.11.0).
+pub const JELLYFIN_VERSION: &str = "10.11.11";
 /// Thumbnail widths Kinovna serves by default (`images.widths`).
 const WIDTHS: &[u32] = &[200, 400, 800, 1280, 1920];
 
@@ -361,11 +362,21 @@ async fn session(app: &App, req: &Req) -> ApiResult<Session> {
 
 // ---------------------------------------------------------------------------------- system & user
 
+/// Address the app reached the server at; behind a TLS-terminating proxy the scheme comes
+/// from `X-Forwarded-Proto`, so apps that reuse it stay on HTTPS.
 fn local_address(req: &Req) -> String {
+    let scheme = req
+        .headers
+        .get("x-forwarded-proto")
+        .and_then(|h| h.to_str().ok())
+        .and_then(|h| h.split(',').next())
+        .map(str::trim)
+        .filter(|s| *s == "https" || *s == "http")
+        .unwrap_or("http");
     req.headers
         .get(header::HOST)
         .and_then(|h| h.to_str().ok())
-        .map(|h| format!("http://{h}"))
+        .map(|h| format!("{scheme}://{h}"))
         .unwrap_or_default()
 }
 
