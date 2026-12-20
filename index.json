@@ -1348,6 +1348,25 @@
       ],
       "versions": [
         {
+          "version": "1.2.1",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-api-v1.2.1/kinovna-plugin-jellyfin-api_1.2.1_linux_x86_64.zip",
+              "sha256": "38a8c858dcef839e4678a5b21929ad0faabc809ee1dca6104237d680d357ebf3"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/jellyfin-api-v1.2.1/kinovna-plugin-jellyfin-api_1.2.1_windows_x86_64.zip",
+              "sha256": "ee804841a28207fd2c37ee64c4deb8cf3c2fde37d0b865d5d78e1d5626de0bcf"
+            }
+          ]
+        },
+        {
           "version": "1.2.0",
           "protocol": 1,
           "notes": "Apps keep their settings: the user configuration and display preferences are stored per user instead of resetting on every app start",
