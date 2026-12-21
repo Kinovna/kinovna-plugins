@@ -4,7 +4,7 @@
     {
       "id": "assistant",
       "name": "Assistant",
-      "description": "AI assistant that knows Kinovna inside out: ask how anything works, where a setting is or why something does not play. For administrators it reads the server logs, overview, tasks, jobs, plugins and settings – always with the asking user's own permissions – finds the cause and proposes fixes (run a task, retry a job, restart a plugin) that run only after you confirm. Works with Claude (Anthropic API), DeepSeek, Google Gemini or any OpenAI-compatible server (OpenAI, Ollama, LM Studio). Secrets are removed from everything sent to the AI.",
+      "description": "AI assistant that knows Kinovna inside out: ask how anything works, where a setting is or why something does not play. For administrators it reads the server logs, overview, tasks, jobs, plugins and settings – always with the asking user's own permissions – finds the cause and fixes it: anything you could do in the apps (titles and their matches, metadata, files, libraries, users, settings, tasks, plugins), through the server API and always only after you confirm; one action deletes at most 10 things. Works with Claude (Anthropic API), DeepSeek, Google Gemini or any OpenAI-compatible server (OpenAI, Ollama, LM Studio). Secrets are removed from everything sent to the AI.",
       "author": "Kinovna",
       "homepage": "https://github.com/Kinovna/kinovna-plugins",
       "permissions": [
@@ -14,6 +14,25 @@
         "system.manage"
       ],
       "versions": [
+        {
+          "version": "0.3.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/assistant-v0.3.0/kinovna-plugin-assistant_0.3.0_linux_x86_64.zip",
+              "sha256": "9103b0d6e40797a33b4ece58029a7248ded96a752d05bba78209f71f50138534"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/assistant-v0.3.0/kinovna-plugin-assistant_0.3.0_windows_x86_64.zip",
+              "sha256": "9f9e10699f0a40a614299731fefa3f3c9c4c2a50ed248d723ce9dd5984999261"
+            }
+          ]
+        },
         {
           "version": "0.2.0",
           "protocol": 1,
