@@ -16,6 +16,8 @@ kinovna-extensions = { git = "https://github.com/Kinovna/kinovna-sdk", branch = 
 kinovna-plugin-sdk = { git = "https://github.com/Kinovna/kinovna-sdk", branch = "master" }
 
 aes-gcm = "0.11"
+# Claude API (official SDK)
+anthropic = "0.3"
 axum = "0.8"
 base64 = "0.23"
 encoding_rs = "0.8.44"

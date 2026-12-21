@@ -1,0 +1,26 @@
+[package]
+name = "kinovna-plugin-assistant"
+description = "Assistant plugin for Kinovna: an AI assistant that knows the product and reads server state (logs, tasks, jobs, plugins, settings)"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+kinovna-extensions.workspace = true
+kinovna-plugin-sdk.workspace = true
+
+anthropic.workspace = true
+regex.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+time.workspace = true
+tokio.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+wiremock.workspace = true
