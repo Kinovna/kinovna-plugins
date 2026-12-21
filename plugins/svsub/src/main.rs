@@ -1232,7 +1232,7 @@ impl Plugin for SubTranslate {
     }
 
     async fn run_task(&self, host: &Host, task: TaskRun) -> ExtResult<TaskOutcome> {
-        if task.task_id != CLEANUP_TASK {
+        if task.task_id.rsplit('.').next() != Some(CLEANUP_TASK) {
             return Err(ExtError::NotFound);
         }
         let engine = self.engine()?;
