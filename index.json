@@ -1747,6 +1747,25 @@
       ],
       "versions": [
         {
+          "version": "1.0.6",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/svsub-v1.0.6/kinovna-plugin-svsub_1.0.6_linux_x86_64.zip",
+              "sha256": "b08cfc4385c307a53ccda2fece3021de117613fe5947885e3dce6dda411d432c"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/svsub-v1.0.6/kinovna-plugin-svsub_1.0.6_windows_x86_64.zip",
+              "sha256": "3d8bcabc7a6d1546591ace6ae2cd42daf3eea55a7a9824d55e6ad863531cd56b"
+            }
+          ]
+        },
+        {
           "version": "1.0.5",
           "protocol": 1,
           "notes": "",
