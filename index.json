@@ -2,6 +2,40 @@
   "name": "Kinovna plugins",
   "plugins": [
     {
+      "id": "assistant",
+      "name": "Assistant",
+      "description": "AI assistant that knows Kinovna inside out: ask how anything works, where a setting is or why something does not play. For administrators it reads the server logs, overview, tasks, jobs, plugins and settings – always with the asking user's own permissions – finds the cause and proposes fixes (run a task, retry a job, restart a plugin) that run only after you confirm. Works with Claude (Anthropic API), DeepSeek or any OpenAI-compatible server (OpenAI, Ollama, LM Studio). Secrets are removed from everything sent to the AI.",
+      "author": "Kinovna",
+      "homepage": "https://github.com/Kinovna/kinovna-plugins",
+      "permissions": [
+        "network",
+        "library.read",
+        "system.read",
+        "system.manage"
+      ],
+      "versions": [
+        {
+          "version": "0.1.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/assistant-v0.1.0/kinovna-plugin-assistant_0.1.0_linux_x86_64.zip",
+              "sha256": "a2b6cfde37270e8edafb1def3ea0c057dbb1a1d09860f8a6c7c69d7a8e1d0025"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/assistant-v0.1.0/kinovna-plugin-assistant_0.1.0_windows_x86_64.zip",
+              "sha256": "ab5f39416fe9279d51395f8a54cbafb7626c07b976d7f5a3f96adcc70ebd80b0"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "bugs",
       "name": "Bugs & requests",
       "description": "Tracker for Kinovna itself: bugs, new features and change requests with priority, version and the platforms they affect (server, web, desktop, Android, Android TV, iOS, tvOS, Tizen, webOS), votes and a conversation with mentions and images. Developers take items and track their status separately on each platform, including the version with the fix.",
