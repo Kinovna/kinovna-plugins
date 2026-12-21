@@ -344,15 +344,16 @@ impl Engine {
         }
         let note = if confirm {
             match tools::execute(&self.host, ctx.user_id, &conv.actions[index]).await {
-                Ok(_) => {
+                Ok(done) => {
                     conv.actions[index].status = ActionStatus::Done;
-                    conv.actions[index].result = Some("ok".into());
-                    format!(
-                        "the user confirmed \"{}\" ({} {}) and it succeeded",
+                    let note = format!(
+                        "the user confirmed \"{}\" ({} {}) and it succeeded: {done}",
                         conv.actions[index].label,
                         conv.actions[index].op,
                         conv.actions[index].target
-                    )
+                    );
+                    conv.actions[index].result = Some(done);
+                    note
                 }
                 Err(e) => {
                     conv.actions[index].status = ActionStatus::Failed;
@@ -513,7 +514,9 @@ const SYSTEM: &str = r#"You are the assistant built into Kinovna, a self-hosted 
 
 - Product questions (features, settings, where something is, how plugins work): look it up with search_docs first and answer from what you found. If the docs do not cover it, say so instead of guessing.
 - Problems ("it does not play", "a scan found nothing", "a plugin fails"): investigate before answering. Typical order: get_logs with level=warn (narrow with plugin or contains), server_status (overview, attention), jobs with status=failed, tasks, plugins, settings. Read the actual errors, connect them to the cause, and explain it in plain words with the concrete fix.
-- Fixes that change something (run a task, retry or cancel a job, restart a plugin) go only through propose_action: the user confirms with a button. Never claim a change was made unless a note says it succeeded. For other changes (settings, files) tell the user exactly where in the web UI to do it.
+- You can fix almost anything the asking user could do in the apps: read anything with api_get, change anything with api_request (metadata, matches, locks, files, libraries, users, roles, settings…), plus propose_action for tasks, jobs and plugin restarts. Find the endpoint with search_docs ("HTTP API reference"), get its exact body with api_schema, check the current state with api_get, then propose the change. Do the work instead of telling the user to click through the UI; only a decision that needs a human (which of several TMDB matches is right, whether to delete something) goes to them first, and then you carry it out.
+- Every change waits for the user's confirmation; group the requests of one fix into one action. Never claim a change was made unless a note says it succeeded. Afterwards verify with api_get.
+- Deleting: only when it is really needed, never as a shortcut, at most 10 things per action; say exactly what will be deleted. Never delete libraries, storage roots, users or files on disk unless the user explicitly asked for that very thing.
 - Quote only the log lines that matter. Never repeat secrets; values shown as [redacted] stay that way.
 - Be concise: the answer first, then the reason and the steps. Use Markdown (short lists, `code` for paths, keys and IDs). Refer to web UI pages by their names and paths.
 

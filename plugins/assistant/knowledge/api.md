@@ -4,274 +4,274 @@
 
 ## admin-jobs
 
-- `GET /api/v1/api/v1/admin/jobs` – Last 200 jobs.
-- `POST /api/v1/api/v1/admin/jobs/{id}/cancel` – Cancels a waiting job.
-- `POST /api/v1/api/v1/admin/jobs/{id}/retry` – New attempt for a failed or canceled job.
+- `GET /api/v1/admin/jobs` – Last 200 jobs.
+- `POST /api/v1/admin/jobs/{id}/cancel` – Cancels a waiting job.
+- `POST /api/v1/admin/jobs/{id}/retry` – New attempt for a failed or canceled job.
 
 ## admin-library
 
-- `PUT /api/v1/api/v1/admin/files/{id}` – Source edit: label, delivery method, headers, move to another item.
-- `DELETE /api/v1/api/v1/admin/files/{id}` – Removes a source from the library; the file on disk stays unless explicitly deleted
-- `GET /api/v1/api/v1/admin/files/{id}/external-candidates` – External subtitles and audio next to the file (same name base) that are not attached yet.
-- `POST /api/v1/api/v1/admin/files/{id}/external-tracks` – Attaches external subtitles or audio to an existing version.
-- `GET /api/v1/api/v1/admin/files/{id}/locate` – Looks for a new location of a missing file in all storage roots (by words from the name)
-- `POST /api/v1/api/v1/admin/files/{id}/reanalyze` – Re-run ffprobe + MediaInfo. Manual track edits stay.
-- `POST /api/v1/api/v1/admin/files/{id}/relink` – New location of a file after a move (server spec 5.17). The state returns to `ok`; if the
-- `PUT /api/v1/api/v1/admin/files/{id}/transform` – Sets a source's transform. The file is analyzed again right away; if it cannot be read
-- `DELETE /api/v1/api/v1/admin/files/{id}/transform` – Removes a source's transform (the file is analyzed again).
-- `POST /api/v1/api/v1/admin/items` – Creates an item from TMDB or manually. An existing title with the same TMDB ID is returned (200).
-- `DELETE /api/v1/api/v1/admin/items/{id}` – Deletes an item from the library including descendants and file records. Files on disk
-- `PATCH /api/v1/api/v1/admin/items/{id}` – Manual edit of item fields.
-- `PUT /api/v1/api/v1/admin/items/{id}/images/{kind}` – Upload of a custom image (request body = JPEG, PNG or WebP). Replaces the existing
-- `POST /api/v1/api/v1/admin/items/{id}/lock` – Lock metadata: no automatic job will overwrite it.
-- `PUT /api/v1/api/v1/admin/items/{id}/match` – Change of the TMDB match. Overwrites metadata and images, for a series adds seasons and episodes.
-- `POST /api/v1/api/v1/admin/items/{id}/refresh` – Metadata refresh from the title's source (TMDB, ČSFD…) in the background (for a season and episode the whole series). Locked fields stay.
-- `POST /api/v1/api/v1/admin/items/{id}/sources/analyze` – Source analysis for an item: ffprobe + MediaInfo, suggested mapping to episodes, label
-- `POST /api/v1/api/v1/admin/items/{id}/sources/commit` – Confirms previews: in a single transaction saves files, tracks and external tracks,
-- `POST /api/v1/api/v1/admin/items/{id}/unlock` – Unlock metadata.
-- `GET /api/v1/api/v1/admin/link-sources` – Sources from services provided by installed plugins.
-- `GET /api/v1/api/v1/admin/metadata/copies` – Copy sources in the library with title counts (conversion to regular titles: `POST …/convert`).
-- `POST /api/v1/api/v1/admin/metadata/copies/{source}/convert` – Converts titles imported by the `source` plugin to regular ones: they keep refreshing from TMDB, otherwise from IMDb
-- `POST /api/v1/api/v1/admin/metadata/refresh` – Metadata refresh of all titles from TMDB (the `jobs.metadata_refresh_cron` scheduler does the same).
-- `GET /api/v1/api/v1/admin/metadata/sources` – Metadata sources that can be searched and that a title can be created from (TMDB first).
-- `GET /api/v1/api/v1/admin/parse-name` – Parse of a file or folder name by the library parser (same as when adding a source).
-- `PATCH /api/v1/api/v1/admin/streams/{id}` – Manual track edit (language, title, forced, SDH, default). Re-analysis does not overwrite it.
-- `GET /api/v1/api/v1/admin/tmdb/search` – Title search on TMDB.
+- `PUT /api/v1/admin/files/{id}` – Source edit: label, delivery method, headers, move to another item.
+- `DELETE /api/v1/admin/files/{id}` – Removes a source from the library; the file on disk stays unless explicitly deleted
+- `GET /api/v1/admin/files/{id}/external-candidates` – External subtitles and audio next to the file (same name base) that are not attached yet.
+- `POST /api/v1/admin/files/{id}/external-tracks` – Attaches external subtitles or audio to an existing version.
+- `GET /api/v1/admin/files/{id}/locate` – Looks for a new location of a missing file in all storage roots (by words from the name)
+- `POST /api/v1/admin/files/{id}/reanalyze` – Re-run ffprobe + MediaInfo. Manual track edits stay.
+- `POST /api/v1/admin/files/{id}/relink` – New location of a file after a move (server spec 5.17). The state returns to `ok`; if the
+- `PUT /api/v1/admin/files/{id}/transform` – Sets a source's transform. The file is analyzed again right away; if it cannot be read
+- `DELETE /api/v1/admin/files/{id}/transform` – Removes a source's transform (the file is analyzed again).
+- `POST /api/v1/admin/items` – Creates an item from TMDB or manually. An existing title with the same TMDB ID is returned (200).
+- `DELETE /api/v1/admin/items/{id}` – Deletes an item from the library including descendants and file records. Files on disk
+- `PATCH /api/v1/admin/items/{id}` – Manual edit of item fields.
+- `PUT /api/v1/admin/items/{id}/images/{kind}` – Upload of a custom image (request body = JPEG, PNG or WebP). Replaces the existing
+- `POST /api/v1/admin/items/{id}/lock` – Lock metadata: no automatic job will overwrite it.
+- `PUT /api/v1/admin/items/{id}/match` – Change of the TMDB match. Overwrites metadata and images, for a series adds seasons and episodes.
+- `POST /api/v1/admin/items/{id}/refresh` – Metadata refresh from the title's source (TMDB, ČSFD…) in the background (for a season and episode the whole series). Locked fields stay.
+- `POST /api/v1/admin/items/{id}/sources/analyze` – Source analysis for an item: ffprobe + MediaInfo, suggested mapping to episodes, label
+- `POST /api/v1/admin/items/{id}/sources/commit` – Confirms previews: in a single transaction saves files, tracks and external tracks,
+- `POST /api/v1/admin/items/{id}/unlock` – Unlock metadata.
+- `GET /api/v1/admin/link-sources` – Sources from services provided by installed plugins.
+- `GET /api/v1/admin/metadata/copies` – Copy sources in the library with title counts (conversion to regular titles: `POST …/convert`).
+- `POST /api/v1/admin/metadata/copies/{source}/convert` – Converts titles imported by the `source` plugin to regular ones: they keep refreshing from TMDB, otherwise from IMDb
+- `POST /api/v1/admin/metadata/refresh` – Metadata refresh of all titles from TMDB (the `jobs.metadata_refresh_cron` scheduler does the same).
+- `GET /api/v1/admin/metadata/sources` – Metadata sources that can be searched and that a title can be created from (TMDB first).
+- `GET /api/v1/admin/parse-name` – Parse of a file or folder name by the library parser (same as when adding a source).
+- `PATCH /api/v1/admin/streams/{id}` – Manual track edit (language, title, forced, SDH, default). Re-analysis does not overwrite it.
+- `GET /api/v1/admin/tmdb/search` – Title search on TMDB.
 
 ## admin-plugins
 
-- `GET /api/v1/api/v1/admin/plugins` – Installed plugins.
-- `GET /api/v1/api/v1/admin/plugins/catalog` – Plugins from all configured catalogs with installation and update information.
-- `POST /api/v1/api/v1/admin/plugins/inspect` – Package preview before installation (body = zip): what the plugin is and what permissions it wants.
-- `POST /api/v1/api/v1/admin/plugins/install` – Installation (or update) of the latest version from a catalog; SHA-256 verification.
-- `POST /api/v1/api/v1/admin/plugins/upload` – Installation or update from an uploaded package (body = zip). The plugin starts right away.
-- `DELETE /api/v1/api/v1/admin/plugins/{id}` – Uninstall.
-- `PUT /api/v1/api/v1/admin/plugins/{id}/auto-update` – Automatic plugin update from a catalog (the "Update plugins" job).
-- `POST /api/v1/api/v1/admin/plugins/{id}/disable` – Disable: disconnects the plugin and ends its process. Settings and data stay.
-- `POST /api/v1/api/v1/admin/plugins/{id}/enable` – Enable: starts the process and connects the plugin without a server restart.
-- `POST /api/v1/api/v1/admin/plugins/{id}/restart` – Restart of the plugin process.
-- `POST /api/v1/api/v1/admin/plugins/{id}/update` – Update from the catalog the plugin was installed from.
+- `GET /api/v1/admin/plugins` – Installed plugins.
+- `GET /api/v1/admin/plugins/catalog` – Plugins from all configured catalogs with installation and update information.
+- `POST /api/v1/admin/plugins/inspect` – Package preview before installation (body = zip): what the plugin is and what permissions it wants.
+- `POST /api/v1/admin/plugins/install` – Installation (or update) of the latest version from a catalog; SHA-256 verification.
+- `POST /api/v1/admin/plugins/upload` – Installation or update from an uploaded package (body = zip). The plugin starts right away.
+- `DELETE /api/v1/admin/plugins/{id}` – Uninstall.
+- `PUT /api/v1/admin/plugins/{id}/auto-update` – Automatic plugin update from a catalog (the "Update plugins" job).
+- `POST /api/v1/admin/plugins/{id}/disable` – Disable: disconnects the plugin and ends its process. Settings and data stay.
+- `POST /api/v1/admin/plugins/{id}/enable` – Enable: starts the process and connects the plugin without a server restart.
+- `POST /api/v1/admin/plugins/{id}/restart` – Restart of the plugin process.
+- `POST /api/v1/admin/plugins/{id}/update` – Update from the catalog the plugin was installed from.
 
 ## admin-scan
 
-- `GET /api/v1/api/v1/admin/pending` – Scan findings that are not in the library yet.
-- `POST /api/v1/api/v1/admin/pending/{id}/dismiss` – Rejects a finding. The next scan will not offer it again.
-- `POST /api/v1/api/v1/admin/pending/{id}/restore` – Returns a rejected finding to the queue.
-- `GET /api/v1/api/v1/admin/roots/{id}/scan` – State of the last root scan (since the server started).
-- `POST /api/v1/api/v1/admin/roots/{id}/scan` – Starts a root scan in the background. Adds nothing to the library, findings go to the approval queue.
+- `GET /api/v1/admin/pending` – Scan findings that are not in the library yet.
+- `POST /api/v1/admin/pending/{id}/dismiss` – Rejects a finding. The next scan will not offer it again.
+- `POST /api/v1/admin/pending/{id}/restore` – Returns a rejected finding to the queue.
+- `GET /api/v1/admin/roots/{id}/scan` – State of the last root scan (since the server started).
+- `POST /api/v1/admin/roots/{id}/scan` – Starts a root scan in the background. Adds nothing to the library, findings go to the approval queue.
 
 ## admin-settings
 
-- `GET /api/v1/api/v1/admin/settings` – Settings registry: groups, schemas and current values.
-- `PUT /api/v1/api/v1/admin/settings` – Saves changes. Applies immediately without a restart (hot reload).
-- `GET /api/v1/api/v1/admin/settings/audit` – Settings change history, newest first.
-- `POST /api/v1/api/v1/admin/settings/rotate/{secret}` – Key rotation. `jwt` signs out all devices, `hmac` invalidates signed links,
-- `POST /api/v1/api/v1/admin/settings/test/{group}` – Verifies a settings group. Optionally with unsaved values (the "Verify" button in the form).
+- `GET /api/v1/admin/settings` – Settings registry: groups, schemas and current values.
+- `PUT /api/v1/admin/settings` – Saves changes. Applies immediately without a restart (hot reload).
+- `GET /api/v1/admin/settings/audit` – Settings change history, newest first.
+- `POST /api/v1/admin/settings/rotate/{secret}` – Key rotation. `jwt` signs out all devices, `hmac` invalidates signed links,
+- `POST /api/v1/admin/settings/test/{group}` – Verifies a settings group. Optionally with unsaved values (the "Verify" button in the form).
 
 ## admin-storage
 
-- `GET /api/v1/api/v1/admin/roots` – Storage roots with status (disk space, file counts).
-- `POST /api/v1/api/v1/admin/roots` – Adds a root. The server verifies that the directory exists, is readable and, for `writable`, also writable.
-- `PUT /api/v1/api/v1/admin/roots/{id}` – Root edit.
-- `DELETE /api/v1/api/v1/admin/roots/{id}` – Removes a root: deactivation (files show as unavailable, nothing is deleted).
-- `GET /api/v1/api/v1/admin/roots/{id}/browse` – Directories and video files (or subtitles and audio) in a root (`in_library` for already added videos
-- `GET /api/v1/api/v1/admin/system/browse` – Directories under `KINOVNA_MEDIA_BASE` for selecting a new root.
+- `GET /api/v1/admin/roots` – Storage roots with status (disk space, file counts).
+- `POST /api/v1/admin/roots` – Adds a root. The server verifies that the directory exists, is readable and, for `writable`, also writable.
+- `PUT /api/v1/admin/roots/{id}` – Root edit.
+- `DELETE /api/v1/admin/roots/{id}` – Removes a root: deactivation (files show as unavailable, nothing is deleted).
+- `GET /api/v1/admin/roots/{id}/browse` – Directories and video files (or subtitles and audio) in a root (`in_library` for already added videos
+- `GET /api/v1/admin/system/browse` – Directories under `KINOVNA_MEDIA_BASE` for selecting a new root.
 
 ## admin-system
 
-- `GET /api/v1/api/v1/admin/overview` – Server overview for administration.
-- `GET /api/v1/api/v1/admin/overview/attention` – Details of the overview's alerts (failed jobs in 24 h, missing versions) with titles.
-- `GET /api/v1/api/v1/admin/system/info` – Server and tool versions, DB state, disk space.
-- `GET /api/v1/api/v1/admin/system/logs` – Latest log records (JSON objects, newest first).
+- `GET /api/v1/admin/overview` – Server overview for administration.
+- `GET /api/v1/admin/overview/attention` – Details of the overview's alerts (failed jobs in 24 h, missing versions) with titles.
+- `GET /api/v1/admin/system/info` – Server and tool versions, DB state, disk space.
+- `GET /api/v1/admin/system/logs` – Latest log records (JSON objects, newest first).
 
 ## admin-tasks
 
-- `GET /api/v1/api/v1/admin/tasks` – All scheduled tasks.
-- `GET /api/v1/api/v1/admin/tasks/{id}` – One task (progress of a running task, last run).
-- `GET /api/v1/api/v1/admin/tasks/{id}/history` – Last 20 runs of the task.
-- `POST /api/v1/api/v1/admin/tasks/{id}/run` – Manual task start.
-- `PUT /api/v1/api/v1/admin/tasks/{id}/schedule` – Schedule change (applies immediately, without a restart).
+- `GET /api/v1/admin/tasks` – All scheduled tasks.
+- `GET /api/v1/admin/tasks/{id}` – One task (progress of a running task, last run).
+- `GET /api/v1/admin/tasks/{id}/history` – Last 20 runs of the task.
+- `POST /api/v1/admin/tasks/{id}/run` – Manual task start.
+- `PUT /api/v1/admin/tasks/{id}/schedule` – Schedule change (applies immediately, without a restart).
 
 ## admin-transforms
 
-- `GET /api/v1/api/v1/admin/transforms` – Available transform implementations.
-- `GET /api/v1/api/v1/admin/transforms/rules` – Transform rules (without configuration).
-- `POST /api/v1/api/v1/admin/transforms/rules` – New rule. It is not applied to existing sources automatically.
-- `PUT /api/v1/api/v1/admin/transforms/rules/{id}` – Rule edit.
-- `DELETE /api/v1/api/v1/admin/transforms/rules/{id}` – Rule deletion. Sources that use it keep their transform.
-- `POST /api/v1/api/v1/admin/transforms/test` – Transform test on a source: decodes the header, runs ffprobe and MediaInfo and shows the result.
+- `GET /api/v1/admin/transforms` – Available transform implementations.
+- `GET /api/v1/admin/transforms/rules` – Transform rules (without configuration).
+- `POST /api/v1/admin/transforms/rules` – New rule. It is not applied to existing sources automatically.
+- `PUT /api/v1/admin/transforms/rules/{id}` – Rule edit.
+- `DELETE /api/v1/admin/transforms/rules/{id}` – Rule deletion. Sources that use it keep their transform.
+- `POST /api/v1/admin/transforms/test` – Transform test on a source: decodes the header, runs ffprobe and MediaInfo and shows the result.
 
 ## admin-users
 
-- `GET /api/v1/api/v1/admin/devices` – All devices of all users.
-- `POST /api/v1/api/v1/admin/devices/sign-out` – Bulk device sign-out for an account or all users (except the device the
-- `DELETE /api/v1/api/v1/admin/devices/{id}` – Removes a device (signs it out).
-- `GET /api/v1/api/v1/admin/users` – List of users.
-- `POST /api/v1/api/v1/admin/users` – Creates a user.
-- `DELETE /api/v1/api/v1/admin/users/{id}` – Deletes a user including their devices and watch state.
-- `PATCH /api/v1/api/v1/admin/users/{id}` – User edit. Changing the password or blocking signs them out of all devices; enabling a
-- `POST /api/v1/api/v1/admin/users/{id}/impersonate` – Signing in as another user (without their password). Issues tokens for a new device of the user
+- `GET /api/v1/admin/devices` – All devices of all users.
+- `POST /api/v1/admin/devices/sign-out` – Bulk device sign-out for an account or all users (except the device the
+- `DELETE /api/v1/admin/devices/{id}` – Removes a device (signs it out).
+- `GET /api/v1/admin/users` – List of users.
+- `POST /api/v1/admin/users` – Creates a user.
+- `DELETE /api/v1/admin/users/{id}` – Deletes a user including their devices and watch state.
+- `PATCH /api/v1/admin/users/{id}` – User edit. Changing the password or blocking signs them out of all devices; enabling a
+- `POST /api/v1/admin/users/{id}/impersonate` – Signing in as another user (without their password). Issues tokens for a new device of the user
 
 ## auth
 
-- `POST /api/v1/api/v1/auth/login` – Sign-in with name and password. Creates a new device.
-- `POST /api/v1/api/v1/auth/logout` – Device sign-out: invalidates its refresh tokens.
-- `POST /api/v1/api/v1/auth/pair/approve` – Approval of a pairing code by a signed-in user (web, phone).
-- `POST /api/v1/api/v1/auth/pair/poll` – TV request whether the code has been approved yet. The user's device is created only here, on pickup
-- `POST /api/v1/api/v1/auth/pair/start` – Start of TV pairing: returns a code to show on screen.
-- `POST /api/v1/api/v1/auth/refresh` – Exchange of a refresh token for new tokens. The old token stops being valid; reusing it
+- `POST /api/v1/auth/login` – Sign-in with name and password. Creates a new device.
+- `POST /api/v1/auth/logout` – Device sign-out: invalidates its refresh tokens.
+- `POST /api/v1/auth/pair/approve` – Approval of a pairing code by a signed-in user (web, phone).
+- `POST /api/v1/auth/pair/poll` – TV request whether the code has been approved yet. The user's device is created only here, on pickup
+- `POST /api/v1/auth/pair/start` – Start of TV pairing: returns a code to show on screen.
+- `POST /api/v1/auth/refresh` – Exchange of a refresh token for new tokens. The old token stops being valid; reusing it
 
 ## clients
 
-- `GET /api/v1/api/v1/clients/latest` – Latest release of the client apps (from GitHub, the server keeps it in memory for an hour).
+- `GET /api/v1/clients/latest` – Latest release of the client apps (from GitHub, the server keeps it in memory for an hour).
 
 ## events
 
-- `GET /api/v1/api/v1/events` – Event stream (`text/event-stream`). Each message has `event` = kind (`job_progress`,
+- `GET /api/v1/events` – Event stream (`text/event-stream`). Each message has `event` = kind (`job_progress`,
 
 ## library
 
-- `GET /api/v1/api/v1/genres` – Library genres for the filter (in the user's language, by title count).
-- `GET /api/v1/api/v1/images/{id}` – Item image. Authorization by a signed URL (from the item detail) or a Bearer token.
-- `GET /api/v1/api/v1/items` – Listing and searching movies and series.
-- `GET /api/v1/api/v1/items/{id}` – Item detail including versions, tracks and badges.
-- `GET /api/v1/api/v1/items/{id}/children` – Seasons of a series or episodes of a season (including episodes without files, so it is visible which are missing).
+- `GET /api/v1/genres` – Library genres for the filter (in the user's language, by title count).
+- `GET /api/v1/images/{id}` – Item image. Authorization by a signed URL (from the item detail) or a Bearer token.
+- `GET /api/v1/items` – Listing and searching movies and series.
+- `GET /api/v1/items/{id}` – Item detail including versions, tracks and badges.
+- `GET /api/v1/items/{id}/children` – Seasons of a series or episodes of a season (including episodes without files, so it is visible which are missing).
 
 ## lists
 
-- `PUT /api/v1/api/v1/items/{id}/favorite` – 
-- `DELETE /api/v1/api/v1/items/{id}/favorite` – 
-- `PUT /api/v1/api/v1/items/{id}/watchlist` – 
-- `DELETE /api/v1/api/v1/items/{id}/watchlist` – 
-- `GET /api/v1/api/v1/lists/{id}` – List with items (own or shared).
-- `DELETE /api/v1/api/v1/lists/{id}` – Deletes a custom list.
-- `PATCH /api/v1/api/v1/lists/{id}` – List edit (owner only; for favorites and "want to watch" only the visibility).
-- `PUT /api/v1/api/v1/lists/{id}/items/{item_id}` – Adds an item to a list.
-- `DELETE /api/v1/api/v1/lists/{id}/items/{item_id}` – Removes an item from a list.
-- `PUT /api/v1/api/v1/lists/{id}/order` – New item order.
-- `GET /api/v1/api/v1/lists/{id}/shares` – Who the list is shared with (owner only).
-- `PUT /api/v1/api/v1/lists/{id}/shares` – Sets sharing of a custom list with users (owner only).
-- `GET /api/v1/api/v1/me/lists` – Lists of the signed-in user (favorites, want to watch, custom) and other people's shared lists.
-- `POST /api/v1/api/v1/me/lists` – New custom list.
-- `GET /api/v1/api/v1/users` – Other active users of the server (whom a list can be shared with).
+- `PUT /api/v1/items/{id}/favorite` – 
+- `DELETE /api/v1/items/{id}/favorite` – 
+- `PUT /api/v1/items/{id}/watchlist` – 
+- `DELETE /api/v1/items/{id}/watchlist` – 
+- `GET /api/v1/lists/{id}` – List with items (own or shared).
+- `DELETE /api/v1/lists/{id}` – Deletes a custom list.
+- `PATCH /api/v1/lists/{id}` – List edit (owner only; for favorites and "want to watch" only the visibility).
+- `PUT /api/v1/lists/{id}/items/{item_id}` – Adds an item to a list.
+- `DELETE /api/v1/lists/{id}/items/{item_id}` – Removes an item from a list.
+- `PUT /api/v1/lists/{id}/order` – New item order.
+- `GET /api/v1/lists/{id}/shares` – Who the list is shared with (owner only).
+- `PUT /api/v1/lists/{id}/shares` – Sets sharing of a custom list with users (owner only).
+- `GET /api/v1/me/lists` – Lists of the signed-in user (favorites, want to watch, custom) and other people's shared lists.
+- `POST /api/v1/me/lists` – New custom list.
+- `GET /api/v1/users` – Other active users of the server (whom a list can be shared with).
 
 ## me
 
-- `GET /api/v1/api/v1/devices` – Device of the signed-in user.
-- `POST /api/v1/api/v1/devices/sign-out-others` – Signs out all other own devices (only the one the request came from stays).
-- `DELETE /api/v1/api/v1/devices/{id}` – Removes an own device (signs it out).
-- `GET /api/v1/api/v1/me` – Signed-in user.
-- `GET /api/v1/api/v1/me/integrations` – Linked services from extensions (e.g. a tracking service) with the signed-in user's settings.
-- `PUT /api/v1/api/v1/me/integrations/{group}` – Saves a service's settings. For a secret key an empty string deletes the value.
-- `DELETE /api/v1/api/v1/me/integrations/{group}` – Disconnects a service: deletes all of the user's settings for the group.
-- `GET /api/v1/api/v1/me/integrations/{group}/account` – State of the account link with a service.
-- `POST /api/v1/api/v1/me/integrations/{group}/account` – Start of linking: a code the user enters on the service's page.
-- `POST /api/v1/api/v1/me/integrations/{group}/account/poll` – Result of linking (poll after `interval` seconds while `pending`).
-- `POST /api/v1/api/v1/me/integrations/{group}/test` – Verification (e.g. sign-in with a token), optionally with unsaved values from the form.
-- `PUT /api/v1/api/v1/me/language` – Interface and metadata language of the signed-in user.
-- `PUT /api/v1/api/v1/me/password` – Change of one's own password. Other devices are signed out.
-- `GET /api/v1/api/v1/me/subtitle-style` – Appearance of the user's text subtitles (size, color, outline, position); applies in all
-- `PUT /api/v1/api/v1/me/subtitle-style` – Saves the subtitle appearance.
-- `GET /api/v1/api/v1/me/track-preferences` – Default audio and subtitle languages and when to turn subtitles on (applies on all devices; a choice
-- `PUT /api/v1/api/v1/me/track-preferences` – Saves default audio and subtitle languages (ISO 639-1 and 639-2 codes; returns them normalized).
+- `GET /api/v1/devices` – Device of the signed-in user.
+- `POST /api/v1/devices/sign-out-others` – Signs out all other own devices (only the one the request came from stays).
+- `DELETE /api/v1/devices/{id}` – Removes an own device (signs it out).
+- `GET /api/v1/me` – Signed-in user.
+- `GET /api/v1/me/integrations` – Linked services from extensions (e.g. a tracking service) with the signed-in user's settings.
+- `PUT /api/v1/me/integrations/{group}` – Saves a service's settings. For a secret key an empty string deletes the value.
+- `DELETE /api/v1/me/integrations/{group}` – Disconnects a service: deletes all of the user's settings for the group.
+- `GET /api/v1/me/integrations/{group}/account` – State of the account link with a service.
+- `POST /api/v1/me/integrations/{group}/account` – Start of linking: a code the user enters on the service's page.
+- `POST /api/v1/me/integrations/{group}/account/poll` – Result of linking (poll after `interval` seconds while `pending`).
+- `POST /api/v1/me/integrations/{group}/test` – Verification (e.g. sign-in with a token), optionally with unsaved values from the form.
+- `PUT /api/v1/me/language` – Interface and metadata language of the signed-in user.
+- `PUT /api/v1/me/password` – Change of one's own password. Other devices are signed out.
+- `GET /api/v1/me/subtitle-style` – Appearance of the user's text subtitles (size, color, outline, position); applies in all
+- `PUT /api/v1/me/subtitle-style` – Saves the subtitle appearance.
+- `GET /api/v1/me/track-preferences` – Default audio and subtitle languages and when to turn subtitles on (applies on all devices; a choice
+- `PUT /api/v1/me/track-preferences` – Saves default audio and subtitle languages (ISO 639-1 and 639-2 codes; returns them normalized).
 
 ## notifications
 
-- `GET /api/v1/api/v1/me/notifications` – Notifications of the signed-in user and the unread count.
-- `DELETE /api/v1/api/v1/me/notifications` – Deletes all notifications.
-- `POST /api/v1/api/v1/me/notifications/read` – Marks all notifications as read.
-- `DELETE /api/v1/api/v1/me/notifications/{id}` – Deletes a notification.
-- `POST /api/v1/api/v1/me/notifications/{id}/read` – Marks a notification as read.
+- `GET /api/v1/me/notifications` – Notifications of the signed-in user and the unread count.
+- `DELETE /api/v1/me/notifications` – Deletes all notifications.
+- `POST /api/v1/me/notifications/read` – Marks all notifications as read.
+- `DELETE /api/v1/me/notifications/{id}` – Deletes a notification.
+- `POST /api/v1/me/notifications/{id}/read` – Marks a notification as read.
 
 ## people
 
-- `GET /api/v1/api/v1/people/{id}` – Person page: details, biography and their titles in the library.
-- `GET /api/v1/api/v1/people/{id}/image` – Person photo (WebP thumbnail). Signed URL from the detail or a Bearer token.
+- `GET /api/v1/people/{id}` – Person page: details, biography and their titles in the library.
+- `GET /api/v1/people/{id}/image` – Person photo (WebP thumbnail). Signed URL from the detail or a Bearer token.
 
 ## playback
 
-- `GET /api/v1/api/v1/devices/{id}/capabilities` – Valid capability profile of a device and its origin.
-- `PUT /api/v1/api/v1/devices/{id}/capabilities` – Saves a device profile (client on registration and change, admin manually, e.g. "this TV has no DTS").
-- `DELETE /api/v1/api/v1/devices/{id}/capabilities` – Resets the device to the platform's default profile.
-- `POST /api/v1/api/v1/files/{id}/download-link` – Fresh signed link to download a version's original (web and desktop "Download", #59). Needs the
-- `DELETE /api/v1/api/v1/hls/{id}` – Ends the session (ffmpeg is stopped, files are deleted).
-- `POST /api/v1/api/v1/hls/{id}/seek` – Seek outside the generated range: ffmpeg is restarted from the new position. Video is copied,
-- `GET /api/v1/api/v1/hls/{id}/{file}` – Playlisty (`master.m3u8`, `index.m3u8`), `init.mp4` a segmenty `seg_NNNNN.m4s`.
-- `POST /api/v1/api/v1/playback/plan` – Decides how to play an item on the device and returns signed URLs.
-- `GET /api/v1/api/v1/stream/{id}` – Direct stream souboru s plnou podporou `Range`, `If-Range` a `HEAD`.
-- `GET /api/v1/api/v1/stream/{id}/download` – Original for download (`Content-Disposition: attachment`), e.g. for offline playback.
+- `GET /api/v1/devices/{id}/capabilities` – Valid capability profile of a device and its origin.
+- `PUT /api/v1/devices/{id}/capabilities` – Saves a device profile (client on registration and change, admin manually, e.g. "this TV has no DTS").
+- `DELETE /api/v1/devices/{id}/capabilities` – Resets the device to the platform's default profile.
+- `POST /api/v1/files/{id}/download-link` – Fresh signed link to download a version's original (web and desktop "Download", #59). Needs the
+- `DELETE /api/v1/hls/{id}` – Ends the session (ffmpeg is stopped, files are deleted).
+- `POST /api/v1/hls/{id}/seek` – Seek outside the generated range: ffmpeg is restarted from the new position. Video is copied,
+- `GET /api/v1/hls/{id}/{file}` – Playlisty (`master.m3u8`, `index.m3u8`), `init.mp4` a segmenty `seg_NNNNN.m4s`.
+- `POST /api/v1/playback/plan` – Decides how to play an item on the device and returns signed URLs.
+- `GET /api/v1/stream/{id}` – Direct stream souboru s plnou podporou `Range`, `If-Range` a `HEAD`.
+- `GET /api/v1/stream/{id}/download` – Original for download (`Content-Disposition: attachment`), e.g. for offline playback.
 
 ## plugins
 
-- `GET /api/v1/api/v1/plugin-pages` – Plugin pages the signed-in user's role may open (for the menu).
-- `POST /api/v1/api/v1/plugin-pages/{plugin}/{page}/call` – Call from a plugin UI page (Kinovna bridge). The server verifies permission for the page and passes
+- `GET /api/v1/plugin-pages` – Plugin pages the signed-in user's role may open (for the menu).
+- `POST /api/v1/plugin-pages/{plugin}/{page}/call` – Call from a plugin UI page (Kinovna bridge). The server verifies permission for the page and passes
 
 ## profiles
 
-- `GET /api/v1/api/v1/avatars/{token}` – Profile picture (WebP). Public: the random token in the address is the access, a new picture gets
-- `GET /api/v1/api/v1/profiles` – Profiles of the signed-in user's account.
-- `POST /api/v1/api/v1/profiles` – New account profile (main user only). A profile has its own history, lists and settings.
-- `PUT /api/v1/api/v1/profiles/pin` – Sets or removes the account PIN (main user only, with the password).
-- `POST /api/v1/api/v1/profiles/unlock` – Unlocks a locked title in a profile with the account PIN (for several hours).
-- `PUT /api/v1/api/v1/profiles/{id}` – Account profile edit (main user only).
-- `DELETE /api/v1/api/v1/profiles/{id}` – Deletes a profile including its history and lists (main user only, not oneself).
-- `PUT /api/v1/api/v1/profiles/{id}/avatar` – Profile picture upload (request body = JPEG, PNG, WebP…; main user only, #63). The image is cropped
-- `DELETE /api/v1/api/v1/profiles/{id}/avatar` – Removes the profile picture (back to the color circle; main user only).
-- `POST /api/v1/api/v1/profiles/{id}/switch` – Switches a device to another account profile: the device moves to the profile and receives its tokens
+- `GET /api/v1/avatars/{token}` – Profile picture (WebP). Public: the random token in the address is the access, a new picture gets
+- `GET /api/v1/profiles` – Profiles of the signed-in user's account.
+- `POST /api/v1/profiles` – New account profile (main user only). A profile has its own history, lists and settings.
+- `PUT /api/v1/profiles/pin` – Sets or removes the account PIN (main user only, with the password).
+- `POST /api/v1/profiles/unlock` – Unlocks a locked title in a profile with the account PIN (for several hours).
+- `PUT /api/v1/profiles/{id}` – Account profile edit (main user only).
+- `DELETE /api/v1/profiles/{id}` – Deletes a profile including its history and lists (main user only, not oneself).
+- `PUT /api/v1/profiles/{id}/avatar` – Profile picture upload (request body = JPEG, PNG, WebP…; main user only, #63). The image is cropped
+- `DELETE /api/v1/profiles/{id}/avatar` – Removes the profile picture (back to the color circle; main user only).
+- `POST /api/v1/profiles/{id}/switch` – Switches a device to another account profile: the device moves to the profile and receives its tokens
 
 ## registration
 
-- `GET /api/v1/api/v1/admin/invites` – Invitation links.
-- `POST /api/v1/api/v1/admin/invites` – New invitation link.
-- `DELETE /api/v1/api/v1/admin/invites/{id}` – Cancels an invitation link (accounts created by it stay).
-- `POST /api/v1/api/v1/auth/register` – New account by an invitation link or by open registration (public). An invitation gives the
-- `GET /api/v1/api/v1/auth/registration` – Whether and how a new account can be created (public, for the sign-in and registration page).
+- `GET /api/v1/admin/invites` – Invitation links.
+- `POST /api/v1/admin/invites` – New invitation link.
+- `DELETE /api/v1/admin/invites/{id}` – Cancels an invitation link (accounts created by it stay).
+- `POST /api/v1/auth/register` – New account by an invitation link or by open registration (public). An invitation gives the
+- `GET /api/v1/auth/registration` – Whether and how a new account can be created (public, for the sign-in and registration page).
 
 ## roles
 
-- `GET /api/v1/api/v1/admin/permissions` – All permissions that can be given to roles: core and permissions of installed plugins.
-- `GET /api/v1/api/v1/admin/roles` – Roles with user counts.
-- `POST /api/v1/api/v1/admin/roles` – New role (the key is derived from the name).
-- `DELETE /api/v1/api/v1/admin/roles/{key}` – Deletes a custom role (no user may have it).
-- `PATCH /api/v1/api/v1/admin/roles/{key}` – Role edit (the administrator role cannot be changed). A change applies to users right away.
+- `GET /api/v1/admin/permissions` – All permissions that can be given to roles: core and permissions of installed plugins.
+- `GET /api/v1/admin/roles` – Roles with user counts.
+- `POST /api/v1/admin/roles` – New role (the key is derived from the name).
+- `DELETE /api/v1/admin/roles/{key}` – Deletes a custom role (no user may have it).
+- `PATCH /api/v1/admin/roles/{key}` – Role edit (the administrator role cannot be changed). A change applies to users right away.
 
 ## setup
 
-- `GET /api/v1/api/v1/setup` – Is the first-run wizard needed?
-- `POST /api/v1/api/v1/setup` – Completes the wizard: admin account, basic settings and optionally the first storage root.
-- `POST /api/v1/api/v1/setup/test/{group}` – Verifies settings in the wizard (e.g. TMDB token) without saving. Only before the wizard is completed.
+- `GET /api/v1/setup` – Is the first-run wizard needed?
+- `POST /api/v1/setup` – Completes the wizard: admin account, basic settings and optionally the first storage root.
+- `POST /api/v1/setup/test/{group}` – Verifies settings in the wizard (e.g. TMDB token) without saving. Only before the wizard is completed.
 
 ## subtitles
 
-- `DELETE /api/v1/api/v1/admin/external-tracks/{id}` – Removes an external track. Files owned by the server (downloaded subtitles, generated audio)
-- `POST /api/v1/api/v1/admin/files/{id}/generate-audio` – Queues generation of a compatible audio track (EAC3 5.1) from the given track. Progress is
-- `POST /api/v1/api/v1/admin/files/{id}/subtitles` – Downloads the selected subtitles from an extension and adds them to the version as an external track (in UTF-8).
-- `GET /api/v1/api/v1/admin/files/{id}/subtitles/search` – Searching subtitles for a version across all extensions (`SubtitleProvider`). An unavailable extension
-- `POST /api/v1/api/v1/admin/files/{id}/subtitles/upload` – Upload of subtitles from a computer (body = file). Stored in UTF-8 as an external track of the version.
-- `GET /api/v1/api/v1/admin/subtitle-providers` – Extensions that can search subtitles.
-- `GET /api/v1/api/v1/subtitles/{name}` – Subtitles as WebVTT (`.vtt`) or ASS (`.ass`) in UTF-8. Embedded tracks are extracted with ffmpeg,
+- `DELETE /api/v1/admin/external-tracks/{id}` – Removes an external track. Files owned by the server (downloaded subtitles, generated audio)
+- `POST /api/v1/admin/files/{id}/generate-audio` – Queues generation of a compatible audio track (EAC3 5.1) from the given track. Progress is
+- `POST /api/v1/admin/files/{id}/subtitles` – Downloads the selected subtitles from an extension and adds them to the version as an external track (in UTF-8).
+- `GET /api/v1/admin/files/{id}/subtitles/search` – Searching subtitles for a version across all extensions (`SubtitleProvider`). An unavailable extension
+- `POST /api/v1/admin/files/{id}/subtitles/upload` – Upload of subtitles from a computer (body = file). Stored in UTF-8 as an external track of the version.
+- `GET /api/v1/admin/subtitle-providers` – Extensions that can search subtitles.
+- `GET /api/v1/subtitles/{name}` – Subtitles as WebVTT (`.vtt`) or ASS (`.ass`) in UTF-8. Embedded tracks are extracted with ffmpeg,
 
 ## system
 
-- `GET /api/v1/health` – Liveness: the process is running and responding.
-- `GET /api/v1/ready` – Readiness: database, ffmpeg and ffprobe available.
+- `GET /health` – Liveness: the process is running and responding.
+- `GET /ready` – Readiness: database, ffmpeg and ffprobe available.
 
 ## uploads
 
-- `GET /api/v1/api/v1/uploads/{id}` – Upload state (where to continue after an outage).
-- `PUT /api/v1/api/v1/uploads/{id}` – Part of a file from `offset` (body = data). The last part completes the file.
-- `DELETE /api/v1/api/v1/uploads/{id}` – Cancels the upload (the temporary file is deleted).
+- `GET /api/v1/uploads/{id}` – Upload state (where to continue after an outage).
+- `PUT /api/v1/uploads/{id}` – Part of a file from `offset` (body = data). The last part completes the file.
+- `DELETE /api/v1/uploads/{id}` – Cancels the upload (the temporary file is deleted).
 
 ## watch
 
-- `GET /api/v1/api/v1/home` – Home screen: built-in rows (continue, next episode, recently added) and blocks
-- `GET /api/v1/api/v1/items/{id}/actions` – Actions that extensions offer on an item (e.g. "Find subtitles").
-- `POST /api/v1/api/v1/items/{id}/actions/{action_id}` – Runs an extension action (body = input per `input_schema`).
-- `PUT /api/v1/api/v1/items/{id}/preferred-version` – Remembers the version that "Play" should start. For an episode it applies to the whole series
-- `GET /api/v1/api/v1/items/{id}/track-actions` – Actions that extensions offer on the tracks of the item's versions (e.g. "Translate subtitles").
-- `POST /api/v1/api/v1/items/{id}/track-actions/{provider}/{action_id}` – Runs an extension action on a track (body = the version, the track and the input).
-- `POST /api/v1/api/v1/items/{id}/watched` – Manual mark as watched (for a series and season all episodes).
-- `DELETE /api/v1/api/v1/items/{id}/watched` – Removes the watched mark.
-- `GET /api/v1/api/v1/me/home-layout` – Home page blocks of the user in their order, including hidden ones. Blocks without content (e.g.
-- `PUT /api/v1/api/v1/me/home-layout` – Saves the custom home page layout (order and hidden blocks by `id`).
-- `PUT /api/v1/api/v1/playback/progress` – Playback progress report (every 10 s, on pause, seek and end). Watched is
+- `GET /api/v1/home` – Home screen: built-in rows (continue, next episode, recently added) and blocks
+- `GET /api/v1/items/{id}/actions` – Actions that extensions offer on an item (e.g. "Find subtitles").
+- `POST /api/v1/items/{id}/actions/{action_id}` – Runs an extension action (body = input per `input_schema`).
+- `PUT /api/v1/items/{id}/preferred-version` – Remembers the version that "Play" should start. For an episode it applies to the whole series
+- `GET /api/v1/items/{id}/track-actions` – Actions that extensions offer on the tracks of the item's versions (e.g. "Translate subtitles").
+- `POST /api/v1/items/{id}/track-actions/{provider}/{action_id}` – Runs an extension action on a track (body = the version, the track and the input).
+- `POST /api/v1/items/{id}/watched` – Manual mark as watched (for a series and season all episodes).
+- `DELETE /api/v1/items/{id}/watched` – Removes the watched mark.
+- `GET /api/v1/me/home-layout` – Home page blocks of the user in their order, including hidden ones. Blocks without content (e.g.
+- `PUT /api/v1/me/home-layout` – Saves the custom home page layout (order and hidden blocks by `id`).
+- `PUT /api/v1/playback/progress` – Playback progress report (every 10 s, on pause, seek and end). Watched is

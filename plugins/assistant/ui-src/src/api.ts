@@ -33,6 +33,8 @@ export interface Action {
 	status: ActionStatus;
 	result: string | null;
 	turn: number;
+	/** Requests of an `api` action, run in order after confirmation. */
+	requests?: { method: string; path: string; body?: unknown }[];
 }
 
 export interface Conversation {

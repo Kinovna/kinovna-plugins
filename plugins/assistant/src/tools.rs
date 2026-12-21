@@ -10,6 +10,7 @@ use serde_json::{Value, json};
 use time::OffsetDateTime;
 use uuid::Uuid;
 
+use crate::api::{self, ApiRequest};
 use crate::knowledge;
 use crate::llm::{ToolCall, ToolDef, ToolOutput};
 use crate::redact::redact;
@@ -24,8 +25,11 @@ pub struct Action {
     pub id: Uuid,
     /// `ops::MANAGE` operation.
     pub op: String,
-    /// Task ID, job UUID or plugin ID.
+    /// Task ID, job UUID or plugin ID; for `api` a summary of the requests.
     pub target: String,
+    /// The requests of an `api` action, run in order after the user confirms.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub requests: Vec<ApiRequest>,
     /// What it does, in the user's language.
     pub label: String,
     #[serde(default)]
@@ -80,6 +84,50 @@ pub fn definitions(operator: bool, settings: &Settings) -> Vec<ToolDef> {
                     "days": { "type": "integer", "minimum": 1, "maximum": 365, "description": "Default 30." }
                 }),
                 &["kind"],
+            ),
+        },
+        ToolDef {
+            name: "api_get",
+            description: "Read anything from the Kinovna REST API as the asking user (their permissions apply): titles and their metadata, versions and files, libraries, users, roles, storage, settings… Find endpoints with search_docs (\"HTTP API reference\", e.g. query \"admin items lock\"). Returns { status, body }. Use it freely before proposing a change.",
+            schema: schema(
+                json!({ "path": { "type": "string", "description": "Path with query, e.g. /api/v1/admin/items?search=Singapur&limit=20" } }),
+                &["path"],
+            ),
+        },
+        ToolDef {
+            name: "api_schema",
+            description: "Exact parameters, JSON body and response of a Kinovna REST API endpoint, from the server's OpenAPI specification. Call it before api_request so the body is right.",
+            schema: schema(
+                json!({
+                    "path": { "type": "string", "description": "Template or concrete path, e.g. /api/v1/admin/items/{id}/rematch" },
+                    "method": { "type": "string", "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"] }
+                }),
+                &["path"],
+            ),
+        },
+        ToolDef {
+            name: "api_request",
+            description: "Propose changes through the Kinovna REST API (POST, PUT, PATCH, DELETE) as the asking user: anything they can do in the apps, e.g. fix a title's match, edit or lock metadata, relink files, edit libraries, users or settings. Group the requests of one fix (up to 50) into one action; the user sees them and confirms with one button, then they run in order and stop at the first failure. One action deletes at most 10 things; delete only what is really needed. Check the endpoint with search_docs, its body with api_schema and the current state with api_get first.",
+            schema: schema(
+                json!({
+                    "requests": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": api::REQUESTS_MAX,
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "method": { "type": "string", "enum": ["POST", "PUT", "PATCH", "DELETE"] },
+                                "path": { "type": "string", "description": "e.g. /api/v1/admin/items/{id}/lock" },
+                                "body": { "description": "JSON body, if the endpoint takes one." }
+                            },
+                            "required": ["method", "path"]
+                        }
+                    },
+                    "label": { "type": "string", "description": "Short button text in the user's language, e.g. \"Lock metadata of 3 titles\"." },
+                    "reason": { "type": "string", "description": "One sentence why." }
+                }),
+                &["requests", "label"],
             ),
         },
     ];
@@ -144,7 +192,7 @@ pub fn definitions(operator: bool, settings: &Settings) -> Vec<ToolDef> {
             description: "Propose a change for the user to confirm with a button: run a task now (task_run, target = task ID), retry a failed job (job_retry, target = job UUID), cancel a job (job_cancel), restart a plugin (plugin_restart, target = plugin ID). Nothing runs until the user confirms; never say it already ran.",
             schema: schema(
                 json!({
-                    "op": { "type": "string", "enum": ops::MANAGE },
+                    "op": { "type": "string", "enum": ["task_run", "job_retry", "job_cancel", "plugin_restart"] },
                     "target": { "type": "string" },
                     "label": { "type": "string", "description": "Short button text in the user's language, e.g. \"Restart the Trakt plugin\"." },
                     "reason": { "type": "string", "description": "One sentence why." }
@@ -380,9 +428,48 @@ impl ToolCtx<'_> {
                 let all = self.system(ops::SETTINGS, json!({})).await?;
                 json(shape_settings(all, str_arg(input, "group").as_deref()))
             }
+            "api_get" => {
+                let path = str_arg(input, "path")
+                    .ok_or_else(|| ExtError::Invalid("path is required".into()))?;
+                json(api::get(self.host, self.user.user_id, &path).await?)
+            }
+            "api_schema" => {
+                let path = str_arg(input, "path")
+                    .ok_or_else(|| ExtError::Invalid("path is required".into()))?;
+                let spec = api::get(self.host, self.user.user_id, "/api/v1/openapi.json").await?;
+                json(api::describe(
+                    &spec["body"],
+                    str_arg(input, "method").as_deref(),
+                    &path,
+                ))
+            }
+            "api_request" => {
+                let requests = api::check_requests(&input["requests"])?;
+                let target = match requests.as_slice() {
+                    [one] => one.summary(),
+                    [first, rest @ ..] => format!("{} (+{} more)", first.summary(), rest.len()),
+                    [] => unreachable!("checked"),
+                };
+                let action = Action {
+                    id: Uuid::now_v7(),
+                    op: ops::API.into(),
+                    target,
+                    requests,
+                    label: str_arg(input, "label").unwrap_or_else(|| "Confirm".into()),
+                    reason: str_arg(input, "reason").unwrap_or_default(),
+                    status: ActionStatus::Pending,
+                    result: None,
+                    turn: self.turn,
+                };
+                let id = action.id;
+                self.proposed.push(action);
+                Ok(format!(
+                    "Shown to the user with its requests and a button (action {id}). Nothing ran yet: it runs only when they confirm, and you will get a note with the result."
+                ))
+            }
             "propose_action" => {
                 let op = str_arg(input, "op").unwrap_or_default();
-                if !ops::MANAGE.contains(&op.as_str()) {
+                if !ops::MANAGE.contains(&op.as_str()) || op == ops::API {
                     return Err(ExtError::Invalid(format!("unknown op {op}")));
                 }
                 let target = str_arg(input, "target")
@@ -397,6 +484,7 @@ impl ToolCtx<'_> {
                     id: Uuid::now_v7(),
                     op,
                     target,
+                    requests: Vec::new(),
                     label: str_arg(input, "label").unwrap_or_else(|| "Confirm".into()),
                     reason: str_arg(input, "reason").unwrap_or_default(),
                     status: ActionStatus::Pending,
@@ -427,8 +515,11 @@ impl ToolCtx<'_> {
     }
 }
 
-/// Runs a confirmed action with the user's own permissions.
-pub async fn execute(host: &Host, user: Uuid, action: &Action) -> ExtResult<Value> {
+/// Runs a confirmed action with the user's own permissions; `Ok` = what was done.
+pub async fn execute(host: &Host, user: Uuid, action: &Action) -> ExtResult<String> {
+    if action.op == ops::API {
+        return api::run(host, user, &action.requests).await;
+    }
     let params = if action.op == ops::JOB_RETRY || action.op == ops::JOB_CANCEL {
         let id: Uuid = action
             .target
@@ -438,7 +529,9 @@ pub async fn execute(host: &Host, user: Uuid, action: &Action) -> ExtResult<Valu
     } else {
         json!({ "id": action.target })
     };
-    SystemHost::call(host, user, &action.op, params).await
+    SystemHost::call(host, user, &action.op, params)
+        .await
+        .map(|_| "ok".into())
 }
 
 #[cfg(test)]

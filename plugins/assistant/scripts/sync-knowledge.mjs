@@ -55,7 +55,7 @@ function apiReference() {
 			const tag = op.tags?.[0] ?? 'other';
 			const summary = (op.summary ?? op.description ?? '').split('\n')[0];
 			if (!byTag.has(tag)) byTag.set(tag, []);
-			byTag.get(tag).push(`- \`${method.toUpperCase()} /api/v1${path}\` – ${summary}`);
+			byTag.get(tag).push(`- \`${method.toUpperCase()} ${path}\` – ${summary}`);
 		}
 	}
 	return [...byTag.entries()]
