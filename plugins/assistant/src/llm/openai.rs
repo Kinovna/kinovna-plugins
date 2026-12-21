@@ -1,14 +1,18 @@
-//! Servers with the OpenAI chat completions API (DeepSeek, OpenAI, Ollama, LM Studio, vLLM…).
+//! Servers with the OpenAI chat completions API (DeepSeek, Gemini, OpenAI, Ollama, LM Studio…).
+//! The model's own tool calls are stored and sent back unchanged (with extra fields such as
+//! Gemini's thought signatures, without which Gemini rejects the next request).
 
 use std::time::Duration;
 
 use kinovna_plugin_sdk::{ExtError, ExtResult, async_trait};
 use serde_json::{Value, json};
 
-use super::{Llm, Reply, Stop, ToolCall, ToolDef, Turn, with_notes};
+use super::{Llm, Raw, Reply, Stop, ToolCall, ToolDef, Turn, with_notes};
 
 pub struct OpenAi {
     http: reqwest::Client,
+    /// Provider id stored with the replies (`deepseek`, `gemini`, `openai`).
+    provider: &'static str,
     url: String,
     key: String,
     model: String,
@@ -16,13 +20,14 @@ pub struct OpenAi {
 
 impl OpenAi {
     /// `base_url` with `/v1`, e.g. `https://api.deepseek.com/v1`.
-    pub fn new(base_url: &str, key: &str, model: &str) -> ExtResult<Self> {
+    pub fn new(provider: &'static str, base_url: &str, key: &str, model: &str) -> ExtResult<Self> {
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(600))
             .build()
             .map_err(|e| ExtError::Other(e.to_string()))?;
         Ok(Self {
             http,
+            provider,
             url: format!("{}/chat/completions", base_url.trim_end_matches('/')),
             key: key.to_owned(),
             model: model.to_owned(),
@@ -30,21 +35,32 @@ impl OpenAi {
     }
 }
 
-fn messages(system: &str, turns: &[Turn]) -> Vec<Value> {
+/// `provider` and `model` of the current run: stored tool calls of the same model are sent back as
+/// they came.
+fn messages(system: &str, turns: &[Turn], provider: &str, model: &str) -> Vec<Value> {
     let mut out = vec![json!({ "role": "system", "content": system })];
     let mut notes = Vec::new();
     for turn in turns {
         match turn {
             Turn::Note { text } => notes.push(text.clone()),
             Turn::Error { text } => {
-                out.push(json!({ "role": "assistant", "content": format!("[Unfinished: {text}]") }));
+                out.push(
+                    json!({ "role": "assistant", "content": format!("[Unfinished: {text}]") }),
+                );
             }
             Turn::User { text } => {
                 out.push(json!({ "role": "user", "content": with_notes(&mut notes, text) }));
             }
-            Turn::Assistant { text, calls, .. } => {
+            Turn::Assistant { text, calls, raw } => {
                 let mut message = json!({ "role": "assistant", "content": text });
-                if !calls.is_empty() {
+                let own = raw
+                    .as_ref()
+                    .filter(|r| r.provider == provider && r.model == model)
+                    .and_then(|r| r.message.get("tool_calls"))
+                    .filter(|c| c.as_array().is_some_and(|c| c.len() == calls.len()));
+                if let Some(own) = own {
+                    message["tool_calls"] = own.clone();
+                } else if !calls.is_empty() {
                     message["tool_calls"] = calls
                         .iter()
                         .map(|c| {
@@ -73,12 +89,16 @@ fn messages(system: &str, turns: &[Turn]) -> Vec<Value> {
     out
 }
 
-fn parse(body: &Value) -> ExtResult<Reply> {
+fn parse(body: &Value, provider: &str, model: &str) -> ExtResult<Reply> {
     let choice = body
         .pointer("/choices/0")
         .ok_or_else(|| ExtError::Other(format!("unexpected response: {body}")))?;
     let message = &choice["message"];
-    let text = message["content"].as_str().unwrap_or_default().trim().to_owned();
+    let text = message["content"]
+        .as_str()
+        .unwrap_or_default()
+        .trim()
+        .to_owned();
     let calls: Vec<ToolCall> = message["tool_calls"]
         .as_array()
         .map(|calls| {
@@ -96,7 +116,10 @@ fn parse(body: &Value) -> ExtResult<Reply> {
                         id: c["id"]
                             .as_str()
                             .map_or_else(|| format!("call_{i}"), str::to_owned),
-                        name: c["function"]["name"].as_str().unwrap_or_default().to_owned(),
+                        name: c["function"]["name"]
+                            .as_str()
+                            .unwrap_or_default()
+                            .to_owned(),
                         input,
                     }
                 })
@@ -108,10 +131,15 @@ fn parse(body: &Value) -> ExtResult<Reply> {
         Some("stop") | None => Stop::End,
         Some(other) => Stop::Other(other.to_owned()),
     };
+    let raw = (!calls.is_empty()).then(|| Raw {
+        provider: provider.to_owned(),
+        model: model.to_owned(),
+        message: json!({ "tool_calls": message["tool_calls"] }),
+    });
     Ok(Reply {
         text,
         calls,
-        raw: None,
+        raw,
         stop,
     })
 }
@@ -130,7 +158,7 @@ impl Llm for OpenAi {
             .collect();
         let mut request = self.http.post(&self.url).json(&json!({
             "model": self.model,
-            "messages": messages(system, turns),
+            "messages": messages(system, turns, self.provider, &self.model),
             "tools": tools,
         }));
         if !self.key.is_empty() {
@@ -156,7 +184,7 @@ impl Llm for OpenAi {
                 ExtError::Unavailable(format!("{status}: {detail}"))
             });
         }
-        parse(&body)
+        parse(&body, self.provider, &self.model)
     }
 }
 
@@ -168,7 +196,9 @@ mod tests {
     #[test]
     fn conversation_with_tools_and_notes() {
         let turns = vec![
-            Turn::User { text: "why?".into() },
+            Turn::User {
+                text: "why?".into(),
+            },
             Turn::Assistant {
                 text: String::new(),
                 calls: vec![ToolCall {
@@ -186,15 +216,31 @@ mod tests {
                     is_error: false,
                 }],
             },
-            Turn::Assistant { text: "No errors.".into(), calls: vec![], raw: None },
-            Turn::Note { text: "task ran".into() },
-            Turn::User { text: "and now?".into() },
+            Turn::Assistant {
+                text: "No errors.".into(),
+                calls: vec![],
+                raw: None,
+            },
+            Turn::Note {
+                text: "task ran".into(),
+            },
+            Turn::User {
+                text: "and now?".into(),
+            },
         ];
-        let m = messages("sys", &turns);
+        let m = messages("sys", &turns, "openai", "m");
         assert_eq!(m.len(), 6);
-        assert_eq!(m[2]["tool_calls"][0]["function"]["arguments"], "{\"level\":\"error\"}");
+        assert_eq!(
+            m[2]["tool_calls"][0]["function"]["arguments"],
+            "{\"level\":\"error\"}"
+        );
         assert_eq!(m[3]["role"], "tool");
-        assert!(m[5]["content"].as_str().unwrap().starts_with("[Note from Kinovna: task ran]"));
+        assert!(
+            m[5]["content"]
+                .as_str()
+                .unwrap()
+                .starts_with("[Note from Kinovna: task ran]")
+        );
     }
 
     #[test]
@@ -203,8 +249,38 @@ mod tests {
             "content": null,
             "tool_calls": [{ "id": "x", "function": { "name": "search_docs", "arguments": "{\"query\":\"hls\"}" } }]
         }}]});
-        let reply = parse(&body).unwrap();
+        let reply = parse(&body, "openai", "m").unwrap();
         assert_eq!(reply.stop, Stop::Tools);
         assert_eq!(reply.calls[0].input["query"], "hls");
+    }
+
+    #[test]
+    fn gemini_thought_signatures_go_back_unchanged() {
+        let body = json!({ "choices": [{ "finish_reason": "tool_calls", "message": {
+            "content": "",
+            "tool_calls": [{ "id": "g1", "type": "function",
+                "function": { "name": "get_logs", "arguments": "{}" },
+                "extra_content": { "google": { "thought_signature": "sig==" } } }]
+        }}]});
+        let reply = parse(&body, "gemini", "gemini-4-hydrogen").unwrap();
+        let turn = Turn::Assistant {
+            text: reply.text,
+            calls: reply.calls,
+            raw: reply.raw,
+        };
+        let same = messages(
+            "s",
+            std::slice::from_ref(&turn),
+            "gemini",
+            "gemini-4-hydrogen",
+        );
+        assert_eq!(
+            same[1]["tool_calls"][0]["extra_content"]["google"]["thought_signature"],
+            "sig=="
+        );
+        // another model gets the plain calls
+        let other = messages("s", &[turn], "deepseek", "deepseek-chat");
+        assert!(other[1]["tool_calls"][0].get("extra_content").is_none());
+        assert_eq!(other[1]["tool_calls"][0]["id"], "g1");
     }
 }

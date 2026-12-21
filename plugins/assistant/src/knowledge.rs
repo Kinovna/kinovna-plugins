@@ -7,9 +7,18 @@ use std::sync::OnceLock;
 const DOCS: &[(&str, &str)] = &[
     ("server", include_str!("../knowledge/server.md")),
     ("clients", include_str!("../knowledge/clients.md")),
-    ("plugins-overview", include_str!("../knowledge/plugins-overview.md")),
-    ("plugin-system", include_str!("../knowledge/plugin-system.md")),
-    ("extensibility", include_str!("../knowledge/extensibility.md")),
+    (
+        "plugins-overview",
+        include_str!("../knowledge/plugins-overview.md"),
+    ),
+    (
+        "plugin-system",
+        include_str!("../knowledge/plugin-system.md"),
+    ),
+    (
+        "extensibility",
+        include_str!("../knowledge/extensibility.md"),
+    ),
     ("decisions", include_str!("../knowledge/decisions.md")),
     ("api", include_str!("../knowledge/api.md")),
     ("catalog", include_str!("../knowledge/catalog.md")),
@@ -230,7 +239,10 @@ mod tests {
     #[test]
     fn tokens_fold_diacritics_and_drop_stop_words() {
         assert_eq!(tokens("Proč se nepřehrává HLS?"), vec!["neprehrava", "hls"]);
-        assert_eq!(tokens("plugin.svsub.token"), vec!["plugin", "svsub", "token"]);
+        assert_eq!(
+            tokens("plugin.svsub.token"),
+            vec!["plugin", "svsub", "token"]
+        );
     }
 
     #[test]

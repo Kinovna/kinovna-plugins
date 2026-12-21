@@ -6,7 +6,7 @@
 //! - **Server state:** `host.system.read` on behalf of the asking user, so they never see more
 //!   than their own permissions allow; tool results are cleaned of secrets before they leave.
 //! - **Changes** (`host.system.manage`): only proposed by the model, run after the user confirms.
-//! - **Models:** Claude through the official Anthropic SDK, DeepSeek, or any OpenAI-compatible server.
+//! - **Models:** Claude through the official Anthropic SDK, DeepSeek, Gemini, or any OpenAI-compatible server.
 
 mod chat;
 mod knowledge;
@@ -33,7 +33,7 @@ use crate::settings::Settings;
 pub const ID: &str = "assistant";
 /// Using the assistant (administrators always can).
 const USE: &str = "plugin.assistant.use";
-const DESCRIPTION: &str = "AI assistant that knows Kinovna inside out: ask how anything works, where a setting is or why something does not play. For administrators it reads the server logs, overview, tasks, jobs, plugins and settings – always with the asking user's own permissions – finds the cause and proposes fixes (run a task, retry a job, restart a plugin) that run only after you confirm. Works with Claude (Anthropic API), DeepSeek or any OpenAI-compatible server (OpenAI, Ollama, LM Studio). Secrets are removed from everything sent to the AI.";
+const DESCRIPTION: &str = "AI assistant that knows Kinovna inside out: ask how anything works, where a setting is or why something does not play. For administrators it reads the server logs, overview, tasks, jobs, plugins and settings – always with the asking user's own permissions – finds the cause and proposes fixes (run a task, retry a job, restart a plugin) that run only after you confirm. Works with Claude (Anthropic API), DeepSeek, Google Gemini or any OpenAI-compatible server (OpenAI, Ollama, LM Studio). Secrets are removed from everything sent to the AI.";
 
 #[derive(Default)]
 struct Assistant {
@@ -135,7 +135,9 @@ impl Plugin for Assistant {
                     "max_message": chat::MAX_MESSAGE,
                 }))
             }
-            "conversations" => Ok(serde_json::to_value(engine.list(user).await?).unwrap_or_default()),
+            "conversations" => {
+                Ok(serde_json::to_value(engine.list(user).await?).unwrap_or_default())
+            }
             "conversation" => {
                 let p: IdParams = params(call.params)?;
                 engine.view(user, p.id).await

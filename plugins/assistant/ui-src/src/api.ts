@@ -4,7 +4,7 @@ import type { Kinovna } from '@kinovna/plugin-ui';
 
 export interface Status {
 	configured: boolean;
-	provider: 'anthropic' | 'deepseek' | 'openai';
+	provider: 'anthropic' | 'deepseek' | 'gemini' | 'openai';
 	model: string;
 	/** The user may read server state (logs, tasks…). */
 	operator: boolean;

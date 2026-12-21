@@ -249,7 +249,10 @@ fn shape_settings(all: Value, group: Option<&str>) -> Value {
                     .map(|p| {
                         p.iter()
                             .map(|(k, v)| {
-                                (k.clone(), json!({ "title": v["title"], "description": v["description"] }))
+                                (
+                                    k.clone(),
+                                    json!({ "title": v["title"], "description": v["description"] }),
+                                )
                             })
                             .collect()
                     })
@@ -273,7 +276,9 @@ impl ToolCtx<'_> {
         let input = &call.input;
         let operator_only = !matches!(call.name.as_str(), "search_docs" | "my_activity");
         if operator_only && !self.operator {
-            return Err(ExtError::Unauthorized("this tool is for administrators".into()));
+            return Err(ExtError::Unauthorized(
+                "this tool is for administrators".into(),
+            ));
         }
         let json = |v: Value| Ok(v.to_string());
         match call.name.as_str() {
@@ -290,12 +295,18 @@ impl ToolCtx<'_> {
                     .join("\n\n---\n\n"))
             }
             "my_activity" => {
-                let days = input.get("days").and_then(Value::as_i64).unwrap_or(30).clamp(1, 365);
+                let days = input
+                    .get("days")
+                    .and_then(Value::as_i64)
+                    .unwrap_or(30)
+                    .clamp(1, 365);
                 let since = OffsetDateTime::now_utc() - time::Duration::days(days);
                 let items = if str_arg(input, "kind").as_deref() == Some("watched") {
                     self.host.watched(self.user.user_id, Some(since)).await?
                 } else {
-                    self.host.in_progress(self.user.user_id, Some(since)).await?
+                    self.host
+                        .in_progress(self.user.user_id, Some(since))
+                        .await?
                 };
                 json(Value::Array(
                     items
@@ -317,7 +328,11 @@ impl ToolCtx<'_> {
                 if !self.settings.share_logs {
                     return Err(ExtError::NotConfigured("reading logs is turned off".into()));
                 }
-                let limit = input.get("limit").and_then(Value::as_u64).unwrap_or(100).clamp(1, 300);
+                let limit = input
+                    .get("limit")
+                    .and_then(Value::as_u64)
+                    .unwrap_or(100)
+                    .clamp(1, 300);
                 let logs = self
                     .system(
                         ops::LOGS,
@@ -357,7 +372,10 @@ impl ToolCtx<'_> {
             "plugins" => json(self.system(ops::PLUGINS, json!({})).await?),
             "settings" => {
                 if input.get("audit").and_then(Value::as_bool) == Some(true) {
-                    return json(self.system(ops::SETTINGS_AUDIT, json!({ "limit": 50 })).await?);
+                    return json(
+                        self.system(ops::SETTINGS_AUDIT, json!({ "limit": 50 }))
+                            .await?,
+                    );
                 }
                 let all = self.system(ops::SETTINGS, json!({})).await?;
                 json(shape_settings(all, str_arg(input, "group").as_deref()))

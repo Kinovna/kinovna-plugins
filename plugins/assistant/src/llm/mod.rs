@@ -1,5 +1,5 @@
 //! Language models behind one interface: Claude through the official Anthropic SDK and any
-//! server with the OpenAI chat completions API (DeepSeek, OpenAI, Ollama, LM Studio…).
+//! server with the OpenAI chat completions API (DeepSeek, Gemini, OpenAI, Ollama, LM Studio…).
 
 mod anthropic;
 mod openai;
@@ -102,15 +102,11 @@ pub trait Llm: Send + Sync {
 pub fn from_settings(settings: &Settings) -> ExtResult<Box<dyn Llm>> {
     Ok(match settings.provider {
         Provider::Anthropic => Box::new(anthropic::Claude::new(settings)?),
-        Provider::OpenAi => Box::new(openai::OpenAi::new(
-            &settings.openai_url,
-            &settings.openai_key,
-            &settings.openai_model,
-        )?),
-        Provider::DeepSeek => Box::new(openai::OpenAi::new(
-            crate::settings::DEEPSEEK_URL,
-            &settings.deepseek_key,
-            &settings.deepseek_model,
+        Provider::DeepSeek | Provider::Gemini | Provider::OpenAi => Box::new(openai::OpenAi::new(
+            settings.provider_id(),
+            &settings.url,
+            &settings.key,
+            &settings.model,
         )?),
     })
 }

@@ -64,7 +64,9 @@ pub struct Engine {
 }
 
 fn now() -> String {
-    OffsetDateTime::now_utc().format(&Rfc3339).unwrap_or_default()
+    OffsetDateTime::now_utc()
+        .format(&Rfc3339)
+        .unwrap_or_default()
 }
 
 fn conv_key(user: Uuid, id: Uuid) -> String {
@@ -76,7 +78,11 @@ fn index_key(user: Uuid) -> String {
 }
 
 fn title_of(text: &str) -> String {
-    let line = text.lines().find(|l| !l.trim().is_empty()).unwrap_or("").trim();
+    let line = text
+        .lines()
+        .find(|l| !l.trim().is_empty())
+        .unwrap_or("")
+        .trim();
     let mut title: String = line.chars().take(60).collect();
     if line.chars().count() > 60 {
         title.push('…');
@@ -133,7 +139,9 @@ impl Engine {
 
     async fn save(&self, conv: &Conversation) -> ExtResult<()> {
         let value = serde_json::to_value(conv).map_err(|e| ExtError::Other(e.to_string()))?;
-        self.host.set(&conv_key(conv.user_id, conv.id), value).await?;
+        self.host
+            .set(&conv_key(conv.user_id, conv.id), value)
+            .await?;
         let mut index = self.list(conv.user_id).await?;
         index.retain(|s| s.id != conv.id);
         index.insert(
@@ -162,7 +170,10 @@ impl Engine {
         let mut index = self.list(user).await?;
         index.retain(|s| s.id != id);
         self.host
-            .set(&index_key(user), serde_json::to_value(&index).unwrap_or(Value::Null))
+            .set(
+                &index_key(user),
+                serde_json::to_value(&index).unwrap_or(Value::Null),
+            )
             .await
     }
 
@@ -208,7 +219,9 @@ impl Engine {
             return Err(ExtError::Invalid("empty message".into()));
         }
         if text.chars().count() > MAX_MESSAGE {
-            return Err(ExtError::Invalid(format!("message longer than {MAX_MESSAGE} characters")));
+            return Err(ExtError::Invalid(format!(
+                "message longer than {MAX_MESSAGE} characters"
+            )));
         }
         let mut conv = match id {
             Some(id) => {
@@ -228,7 +241,11 @@ impl Engine {
             },
         };
         // a pending action left unanswered counts as dismissed
-        for a in conv.actions.iter_mut().filter(|a| a.status == ActionStatus::Pending) {
+        for a in conv
+            .actions
+            .iter_mut()
+            .filter(|a| a.status == ActionStatus::Pending)
+        {
             a.status = ActionStatus::Dismissed;
         }
         conv.turns.push(Turn::User { text });
@@ -246,7 +263,9 @@ impl Engine {
         let engine = Arc::clone(self);
         let task = tokio::spawn(async move {
             let result = engine.answer(&ctx, &mut conv).await;
-            engine.finish(conv, result.err().map(|e| e.to_string())).await;
+            engine
+                .finish(conv, result.err().map(|e| e.to_string()))
+                .await;
         });
         if let Some(run) = self.runs.lock().expect("runs").get_mut(&id) {
             run.abort = Some(task.abort_handle());
@@ -296,13 +315,21 @@ impl Engine {
         let engine_host = self.host.clone();
         tokio::spawn(async move {
             let value = serde_json::to_value(&conv).unwrap_or(Value::Null);
-            let _ = engine_host.set(&conv_key(conv.user_id, conv.id), value).await;
+            let _ = engine_host
+                .set(&conv_key(conv.user_id, conv.id), value)
+                .await;
         });
         true
     }
 
     /// Confirms or dismisses a proposed action; the result goes to the model as a note.
-    pub async fn resolve(&self, ctx: &UserCtx, id: Uuid, action: Uuid, confirm: bool) -> ExtResult<Value> {
+    pub async fn resolve(
+        &self,
+        ctx: &UserCtx,
+        id: Uuid,
+        action: Uuid,
+        confirm: bool,
+    ) -> ExtResult<Value> {
         if self.running(id) {
             return Err(ExtError::Invalid("the assistant is still answering".into()));
         }
@@ -322,7 +349,9 @@ impl Engine {
                     conv.actions[index].result = Some("ok".into());
                     format!(
                         "the user confirmed \"{}\" ({} {}) and it succeeded",
-                        conv.actions[index].label, conv.actions[index].op, conv.actions[index].target
+                        conv.actions[index].label,
+                        conv.actions[index].op,
+                        conv.actions[index].target
                     )
                 }
                 Err(e) => {
@@ -330,7 +359,9 @@ impl Engine {
                     conv.actions[index].result = Some(e.to_string());
                     format!(
                         "the user confirmed \"{}\" ({} {}) but it failed: {e}",
-                        conv.actions[index].label, conv.actions[index].op, conv.actions[index].target
+                        conv.actions[index].label,
+                        conv.actions[index].op,
+                        conv.actions[index].target
                     )
                 }
             }
@@ -374,7 +405,9 @@ impl Engine {
                     if reply.text.is_empty() {
                         return Err(ExtError::Other(match reason.as_str() {
                             "refusal" => "the model declined to answer".into(),
-                            "max_tokens" | "length" => "the answer was too long and was cut off".into(),
+                            "max_tokens" | "length" => {
+                                "the answer was too long and was cut off".into()
+                            }
                             other => format!("the model stopped ({other})"),
                         }));
                     }
@@ -412,7 +445,9 @@ fn display(turns: &[Turn]) -> Vec<Value> {
     let mut items = Vec::new();
     for (index, turn) in turns.iter().enumerate() {
         match turn {
-            Turn::User { text } => items.push(json!({ "kind": "user", "turn": index, "text": text })),
+            Turn::User { text } => {
+                items.push(json!({ "kind": "user", "turn": index, "text": text }))
+            }
             Turn::Assistant { text, calls, .. } => {
                 if !text.is_empty() {
                     items.push(json!({ "kind": "assistant", "turn": index, "text": text }));
@@ -434,8 +469,12 @@ fn display(turns: &[Turn]) -> Vec<Value> {
                 }
             }
             Turn::Tools { .. } => {}
-            Turn::Note { text } => items.push(json!({ "kind": "note", "turn": index, "text": text })),
-            Turn::Error { text } => items.push(json!({ "kind": "error", "turn": index, "text": text })),
+            Turn::Note { text } => {
+                items.push(json!({ "kind": "note", "turn": index, "text": text }))
+            }
+            Turn::Error { text } => {
+                items.push(json!({ "kind": "error", "turn": index, "text": text }))
+            }
         }
     }
     items
@@ -492,7 +531,10 @@ mod tests {
 
     #[test]
     fn titles_are_short_first_lines() {
-        assert_eq!(title_of("\n  Proč nejde HLS?\nvíc textu"), "Proč nejde HLS?");
+        assert_eq!(
+            title_of("\n  Proč nejde HLS?\nvíc textu"),
+            "Proč nejde HLS?"
+        );
         assert_eq!(title_of(&"a".repeat(80)).chars().count(), 61);
     }
 
@@ -502,7 +544,11 @@ mod tests {
             Turn::User { text: "hi".into() },
             Turn::Assistant {
                 text: "Looking.".into(),
-                calls: vec![ToolCall { id: "1".into(), name: "plugins".into(), input: json!({}) }],
+                calls: vec![ToolCall {
+                    id: "1".into(),
+                    name: "plugins".into(),
+                    input: json!({}),
+                }],
                 raw: None,
             },
             Turn::Tools {
@@ -513,7 +559,11 @@ mod tests {
                     is_error: false,
                 }],
             },
-            Turn::Assistant { text: "All fine.".into(), calls: vec![], raw: None },
+            Turn::Assistant {
+                text: "All fine.".into(),
+                calls: vec![],
+                raw: None,
+            },
         ];
         let items = display(&turns);
         let kinds: Vec<&str> = items.iter().map(|i| i["kind"].as_str().unwrap()).collect();

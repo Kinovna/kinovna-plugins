@@ -33,7 +33,7 @@ impl Claude {
 
     pub fn with_base_url(settings: &Settings, base_url: Option<&str>) -> ExtResult<Self> {
         let mut builder = Client::builder()
-            .api_key(settings.anthropic_key.clone())
+            .api_key(settings.key.clone())
             .timeout(Duration::from_secs(600));
         if let Some(url) = base_url {
             builder = builder.base_url(url).max_retries(0);
@@ -48,7 +48,7 @@ impl Claude {
         };
         Ok(Self {
             client,
-            model: settings.anthropic_model.clone(),
+            model: settings.model.clone(),
             effort,
         })
     }
@@ -63,12 +63,16 @@ impl Claude {
                 Turn::Error { text } => {
                     out.push(BetaMessageParam::assistant(format!("[Unfinished: {text}]")));
                 }
-                Turn::User { text } => out.push(BetaMessageParam::user(with_notes(&mut notes, text))),
+                Turn::User { text } => {
+                    out.push(BetaMessageParam::user(with_notes(&mut notes, text)))
+                }
                 Turn::Assistant { text, calls, raw } => {
                     let own = raw
                         .as_ref()
                         .filter(|r| r.provider == PROVIDER && r.model == self.model)
-                        .and_then(|r| serde_json::from_value::<BetaMessage>(r.message.clone()).ok());
+                        .and_then(|r| {
+                            serde_json::from_value::<BetaMessage>(r.message.clone()).ok()
+                        });
                     out.push(match own {
                         Some(message) => message.into(),
                         None => {
@@ -135,16 +139,18 @@ fn drop_before_fallback(message: &mut BetaMessage) {
 #[async_trait]
 impl Llm for Claude {
     async fn complete(&self, system: &str, turns: &[Turn], tools: &[ToolDef]) -> ExtResult<Reply> {
-        let mut params = MessageCreateParams::new(self.model.clone(), self.messages(turns)?, MAX_TOKENS)
-            .system(system.to_owned())
-            .thinking(BetaThinkingConfigAdaptive::new())
-            .output_config(BetaOutputConfig::new().effort(self.effort.clone()))
-            .add_beta(FALLBACK_BETA)
-            .fallbacks(BetaFallbacksParam::Default);
+        let mut params =
+            MessageCreateParams::new(self.model.clone(), self.messages(turns)?, MAX_TOKENS)
+                .system(system.to_owned())
+                .thinking(BetaThinkingConfigAdaptive::new())
+                .output_config(BetaOutputConfig::new().effort(self.effort.clone()))
+                .add_beta(FALLBACK_BETA)
+                .fallbacks(BetaFallbacksParam::Default);
         for tool in tools {
             let schema = BetaToolInputSchema::try_from(tool.schema.clone())
                 .map_err(|e| ExtError::Other(format!("tool {} schema: {e}", tool.name)))?;
-            params = params.add_tool(BetaTool::new(tool.name, schema).description(tool.description));
+            params =
+                params.add_tool(BetaTool::new(tool.name, schema).description(tool.description));
         }
         let mut message = self
             .client
@@ -188,7 +194,11 @@ impl Llm for Claude {
             other => Stop::Other(format!("{other:?}")),
         };
         // a cut-off reply can hold an unfinished tool call: never run it
-        let calls = if stop == Stop::Tools { calls } else { Vec::new() };
+        let calls = if stop == Stop::Tools {
+            calls
+        } else {
+            Vec::new()
+        };
         let raw = serde_json::to_value(&message).ok().map(|message| Raw {
             provider: PROVIDER.into(),
             model: self.model.clone(),
@@ -197,7 +207,11 @@ impl Llm for Claude {
         Ok(Reply {
             text,
             calls,
-            raw: if stop == Stop::Other("refusal".into()) { None } else { raw },
+            raw: if stop == Stop::Other("refusal".into()) {
+                None
+            } else {
+                raw
+            },
             stop,
         })
     }
@@ -214,20 +228,12 @@ mod tests {
     use crate::settings::{Provider, Settings};
 
     fn settings() -> Settings {
-        Settings {
-            provider: Provider::Anthropic,
-            anthropic_key: "sk-ant-test".into(),
-            anthropic_model: "claude-opus-5-5".into(),
-            effort: "medium".into(),
-            openai_url: String::new(),
-            openai_key: String::new(),
-            openai_model: String::new(),
-            deepseek_key: String::new(),
-            deepseek_model: String::new(),
-            share_logs: true,
-            max_steps: 5,
-            instructions: String::new(),
-        }
+        Settings::new(
+            Provider::Anthropic,
+            "sk-ant-test".into(),
+            String::new(),
+            String::new(),
+        )
     }
 
     fn reply(content: serde_json::Value, stop: &str) -> serde_json::Value {
@@ -259,7 +265,13 @@ mod tests {
             schema: json!({ "type": "object", "properties": { "level": { "type": "string" } } }),
         }];
         let first = claude
-            .complete("sys", &[Turn::User { text: "why?".into() }], &tools)
+            .complete(
+                "sys",
+                &[Turn::User {
+                    text: "why?".into(),
+                }],
+                &tools,
+            )
             .await
             .unwrap();
         assert_eq!(first.stop, Stop::Tools);
@@ -268,10 +280,17 @@ mod tests {
 
         // the request: adaptive thinking, effort, fallbacks with the beta header, tools
         let request = &server.received_requests().await.unwrap()[0];
-        assert!(request.url.path().ends_with("/v1/messages"), "{}", request.url);
+        assert!(
+            request.url.path().ends_with("/v1/messages"),
+            "{}",
+            request.url
+        );
         let headers = format!("{:?}", request.headers);
         assert!(headers.contains("sk-ant-test"), "{headers}");
-        assert!(headers.contains("server-side-fallback-2026-07-01"), "{headers}");
+        assert!(
+            headers.contains("server-side-fallback-2026-07-01"),
+            "{headers}"
+        );
         let sent: serde_json::Value = request.body_json().unwrap();
         assert_eq!(sent["thinking"]["type"], "adaptive");
         assert_eq!(sent["output_config"]["effort"], "medium");
@@ -280,8 +299,14 @@ mod tests {
 
         // the second request replays Claude's reply unchanged, thinking signature included
         let turns = vec![
-            Turn::User { text: "why?".into() },
-            Turn::Assistant { text: first.text, calls: first.calls, raw: first.raw },
+            Turn::User {
+                text: "why?".into(),
+            },
+            Turn::Assistant {
+                text: first.text,
+                calls: first.calls,
+                raw: first.raw,
+            },
             Turn::Tools {
                 results: vec![ToolOutput {
                     id: "toolu_1".into(),
