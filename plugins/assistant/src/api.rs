@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use uuid::Uuid;
 
 /// Most things one confirmed action may delete.
-pub const DELETE_MAX: usize = 10;
+pub const DELETE_MAX: u64 = 10;
 /// Most requests in one action.
 pub const REQUESTS_MAX: usize = 50;
 
@@ -27,27 +27,23 @@ impl ApiRequest {
         format!("{} {}", self.method, self.path)
     }
 
-    fn deletes(&self) -> bool {
-        let path = self.path.to_ascii_lowercase();
-        self.method == "DELETE" || path.contains("delete") || path.contains("remove")
+    fn params(&self) -> Value {
+        json!({ "method": self.method, "path": self.path, "body": self.body })
     }
 
-    /// How many things the request deletes: the longest list in its body, at least one.
-    fn deleted(&self) -> usize {
-        if !self.deletes() {
-            return 0;
-        }
-        fn longest(value: &Value) -> usize {
-            match value {
-                Value::Array(items) => items
-                    .len()
-                    .max(items.iter().map(longest).max().unwrap_or(0)),
-                Value::Object(map) => map.values().map(longest).max().unwrap_or(0),
-                _ => 0,
-            }
-        }
-        self.body.as_ref().map_or(0, longest).max(1)
+    /// Could it delete something? Only then the server is asked for the impact.
+    fn may_delete(&self) -> bool {
+        self.method == "DELETE" || self.path.starts_with("/api/v1/plugin-pages/")
     }
+}
+
+/// How one request of a confirmed action ended.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Outcome {
+    pub ok: bool,
+    /// Error, or why the request was skipped.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
 }
 
 /// A REST API path of the server (not the assistant itself: that would call back into this run).
@@ -58,12 +54,13 @@ pub fn check_path(path: &str) -> ExtResult<String> {
     } else {
         format!("/api/v1/{}", path.trim_start_matches('/'))
     };
-    if path.contains("..") || path.contains("/plugin-ui/") {
+    let plain = path.split('?').next().unwrap_or_default();
+    // an encoded path would hide what is called from the checks here
+    if plain.contains("..") || plain.contains('%') || plain.contains("/plugin-ui/") {
         return Err(ExtError::Invalid("invalid path".into()));
     }
-    if path.contains(&format!("/plugins/{}/", crate::ID))
-        || path.ends_with(&format!("/plugins/{}", crate::ID))
-    {
+    let own = |w: &[&str]| w == ["plugins", crate::ID] || w == ["plugin-pages", crate::ID];
+    if plain.split('/').collect::<Vec<_>>().windows(2).any(own) {
         return Err(ExtError::Invalid(
             "the assistant cannot call its own plugin API; the user changes it in Administration → Plugins".into(),
         ));
@@ -92,12 +89,6 @@ pub fn check_requests(input: &Value) -> ExtResult<Vec<ApiRequest>> {
         request.path = check_path(&request.path)?;
         out.push(request);
     }
-    let deleted: usize = out.iter().map(ApiRequest::deleted).sum();
-    if deleted > DELETE_MAX {
-        return Err(ExtError::Invalid(format!(
-            "this action would delete {deleted} things; one action deletes at most {DELETE_MAX}. Delete only what is really needed, in smaller actions the user confirms one by one."
-        )));
-    }
     Ok(out)
 }
 
@@ -120,41 +111,73 @@ fn error_of(body: &Value) -> String {
         )
 }
 
-/// Runs the confirmed requests in order and stops at the first failure. `Ok` = what was done,
-/// `Err` = what was done before the failure and the error.
-pub async fn run(host: &Host, user: Uuid, requests: &[ApiRequest]) -> ExtResult<String> {
-    let mut done = Vec::new();
-    for (index, request) in requests.iter().enumerate() {
-        let params =
-            json!({ "method": request.method, "path": request.path, "body": request.body });
-        let reply = SystemHost::call(host, user, ops::API, params).await;
-        let failure = match reply {
-            Ok(reply) => {
-                let status = reply["status"].as_u64().unwrap_or(0);
-                if (200..300).contains(&status) {
-                    done.push(format!("{} → {status}", request.summary()));
-                    continue;
-                }
-                format!(
-                    "{} → {status}: {}",
-                    request.summary(),
-                    error_of(&reply["body"])
-                )
-            }
-            Err(e) => format!("{}: {e}", request.summary()),
-        };
-        let before = if done.is_empty() {
-            String::new()
-        } else {
-            format!(" (done before it: {})", done.join("; "))
-        };
-        return Err(ExtError::Other(format!(
-            "request {} of {} failed: {failure}{before}",
-            index + 1,
-            requests.len()
+/// How many things the requests delete together, as counted by the server (a series counts with
+/// its episodes, a storage root with its versions). `Err` = over the limit, or a request the
+/// server would refuse. Checked when the action is proposed and again before it runs.
+pub async fn check_impact(host: &Host, user: Uuid, requests: &[ApiRequest]) -> ExtResult<u64> {
+    let mut deletes = 0;
+    for request in requests.iter().filter(|r| r.may_delete()) {
+        let impact = SystemHost::call(host, user, ops::API_IMPACT, request.params()).await?;
+        deletes += impact["deletes"].as_u64().ok_or_else(|| {
+            ExtError::Other("the server did not say what the request deletes".into())
+        })?;
+    }
+    if deletes > DELETE_MAX {
+        return Err(ExtError::Invalid(format!(
+            "this action would delete {deletes} things (episodes and versions included); one action deletes at most {DELETE_MAX}. Delete only what is really needed; bigger deletions the user does in the web UI."
         )));
     }
-    Ok(done.join("; "))
+    Ok(deletes)
+}
+
+/// Runs one confirmed request.
+pub async fn run(host: &Host, user: Uuid, request: &ApiRequest) -> Outcome {
+    let error = match SystemHost::call(host, user, ops::API, request.params()).await {
+        Ok(reply) => match reply["status"].as_u64().unwrap_or(0) {
+            200..300 => None,
+            status => Some(format!("{status}: {}", error_of(&reply["body"]))),
+        },
+        Err(e) => Some(e.to_string()),
+    };
+    Outcome {
+        ok: error.is_none(),
+        error: error.map(|e| crate::redact::redact(&e)),
+    }
+}
+
+/// Why `request` must not run after what failed before it. Independent fixes go on, but nothing
+/// is deleted once another change failed: the deletion may have counted on it.
+pub fn skip_reason(
+    request: &ApiRequest,
+    before: &[(&ApiRequest, &Outcome)],
+    stop_on_error: bool,
+) -> Option<&'static str> {
+    let failed = |deleting: bool| {
+        before
+            .iter()
+            .any(|(r, o)| !o.ok && (deleting || r.method != "DELETE"))
+    };
+    if stop_on_error && failed(true) {
+        Some("skipped: an earlier step failed")
+    } else if request.method == "DELETE" && failed(false) {
+        Some("skipped: nothing is deleted after a failed change")
+    } else {
+        None
+    }
+}
+
+/// Summary for the model: how many went through and every failure.
+pub fn report(requests: &[ApiRequest], results: &[Outcome]) -> String {
+    let done = results.iter().filter(|r| r.ok).count();
+    let mut out = format!("{done} of {} requests succeeded", requests.len());
+    for (request, result) in requests.iter().zip(results).filter(|(_, r)| !r.ok) {
+        out.push_str(&format!(
+            "; {} failed: {}",
+            request.summary(),
+            result.error.as_deref().unwrap_or("unknown error")
+        ));
+    }
+    out
 }
 
 #[cfg(test)]
@@ -190,32 +213,43 @@ mod tests {
     }
 
     #[test]
-    fn at_most_ten_deletions_per_action() {
-        let ten: Vec<Value> = (0..10)
-            .map(|i| req("DELETE", &format!("admin/files/{i}"), Value::Null))
-            .collect();
-        assert!(check_requests(&json!(ten)).is_ok());
-        let mut eleven = ten.clone();
-        eleven.push(req("DELETE", "admin/files/x", Value::Null));
-        assert!(check_requests(&json!(eleven)).is_err());
-        // a bulk delete counts its list
-        let ids: Vec<u32> = (0..11).collect();
-        assert!(
-            check_requests(&json!([req(
-                "POST",
-                "admin/items/bulk-delete",
-                json!({ "ids": ids })
-            )]))
-            .is_err()
-        );
-        // a list in a change that deletes nothing does not count
-        assert!(
-            check_requests(&json!([req(
-                "PUT",
-                "admin/items/1/genres",
-                json!({ "ids": ids })
-            )]))
-            .is_ok()
+    fn own_api_is_closed_in_every_form() {
+        for path in [
+            "/api/v1/plugin-pages/assistant/chat/call",
+            "/api/v1/plugin-pages/%61ssistant/chat/call",
+            "/api/v1/admin/plugins/assistant?purge=true",
+            "/api/v1/admin/plugins/assistant/restart",
+        ] {
+            assert!(check_path(path).is_err(), "{path}");
+        }
+        assert!(check_path("/api/v1/admin/items?q=a%20b").is_ok());
+        assert!(check_path("/api/v1/admin/plugins/trakt/restart").is_ok());
+    }
+
+    #[test]
+    fn failures_do_not_stop_independent_requests() {
+        let request = |method: &str| ApiRequest {
+            method: method.into(),
+            path: "/api/v1/x".into(),
+            body: None,
+        };
+        let (put, delete) = (request("PUT"), request("DELETE"));
+        let failed = Outcome {
+            ok: false,
+            error: Some("404: gone".into()),
+        };
+        assert_eq!(skip_reason(&put, &[(&put, &failed)], false), None);
+        assert!(skip_reason(&put, &[(&put, &failed)], true).is_some());
+        // a deletion may depend on the change before it, not on another deletion
+        assert!(skip_reason(&delete, &[(&put, &failed)], false).is_some());
+        assert_eq!(skip_reason(&delete, &[(&delete, &failed)], false), None);
+        let ok = Outcome {
+            ok: true,
+            error: None,
+        };
+        assert_eq!(
+            report(&[put.clone(), put], &[ok, failed]),
+            "1 of 2 requests succeeded; PUT /api/v1/x failed: 404: gone"
         );
     }
 }

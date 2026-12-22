@@ -123,6 +123,8 @@
 		try {
 			await client.resolve(conversation.id, action.id, confirm);
 			conversation = await client.conversation(conversation.id);
+			// a confirmed action runs in the background, then the assistant goes on by itself
+			schedule();
 		} catch (e) {
 			fail(e);
 		} finally {

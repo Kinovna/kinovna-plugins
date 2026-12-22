@@ -584,7 +584,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -1190,7 +1190,7 @@ dependencies = [
 [[package]]
 name = "kinovna-extensions"
 version = "0.1.0"
-source = "git+https://github.com/Kinovna/kinovna-sdk?branch=master#af496ed58361b1861867133e18b2099bd6f9cdd8"
+source = "git+https://github.com/Kinovna/kinovna-sdk?branch=master#9b3d0de184e941d1230fbab7af2380781ab74108"
 dependencies = [
  "arc-swap",
  "async-trait",
@@ -1221,7 +1221,7 @@ dependencies = [
 
 [[package]]
 name = "kinovna-plugin-assistant"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "anthropic",
  "kinovna-extensions",
@@ -1441,7 +1441,7 @@ dependencies = [
 [[package]]
 name = "kinovna-plugin-sdk"
 version = "0.1.0"
-source = "git+https://github.com/Kinovna/kinovna-sdk?branch=master#af496ed58361b1861867133e18b2099bd6f9cdd8"
+source = "git+https://github.com/Kinovna/kinovna-sdk?branch=master#9b3d0de184e941d1230fbab7af2380781ab74108"
 dependencies = [
  "base64 0.23.1",
  "kinovna-extensions",
@@ -1878,7 +1878,7 @@ dependencies = [
  "once_cell",
  "socket2",
  "tracing",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -2055,7 +2055,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -2112,7 +2112,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -2532,7 +2532,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -3021,7 +3021,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]

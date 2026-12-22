@@ -10,7 +10,7 @@ use serde_json::{Value, json};
 use time::OffsetDateTime;
 use uuid::Uuid;
 
-use crate::api::{self, ApiRequest};
+use crate::api::{self, ApiRequest, Outcome};
 use crate::knowledge;
 use crate::llm::{ToolCall, ToolDef, ToolOutput};
 use crate::redact::redact;
@@ -30,6 +30,15 @@ pub struct Action {
     /// The requests of an `api` action, run in order after the user confirms.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub requests: Vec<ApiRequest>,
+    /// Results of the requests so far, in the same order.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub results: Vec<Outcome>,
+    /// The requests build on each other: the first failure ends the action.
+    #[serde(default)]
+    pub stop_on_error: bool,
+    /// How many things the action deletes, counted by the server.
+    #[serde(default)]
+    pub deletes: u64,
     /// What it does, in the user's language.
     pub label: String,
     #[serde(default)]
@@ -45,7 +54,10 @@ pub struct Action {
 #[serde(rename_all = "snake_case")]
 pub enum ActionStatus {
     Pending,
+    Running,
     Done,
+    /// Some requests went through and some did not.
+    Partial,
     Failed,
     Dismissed,
 }
@@ -107,7 +119,7 @@ pub fn definitions(operator: bool, settings: &Settings) -> Vec<ToolDef> {
         },
         ToolDef {
             name: "api_request",
-            description: "Propose changes through the Kinovna REST API (POST, PUT, PATCH, DELETE) as the asking user: anything they can do in the apps, e.g. fix a title's match, edit or lock metadata, relink files, edit libraries, users or settings. Group the requests of one fix (up to 50) into one action; the user sees them and confirms with one button, then they run in order and stop at the first failure. One action deletes at most 10 things; delete only what is really needed. Check the endpoint with search_docs, its body with api_schema and the current state with api_get first.",
+            description: "Propose changes through the Kinovna REST API (POST, PUT, PATCH, DELETE) as the asking user: anything they can do in the apps, e.g. fix a title's match, edit or lock metadata, relink files, edit libraries, users or settings. Group the requests of one fix (up to 50) into one action; the user sees them and confirms with one button, then all of them run in order even if one fails, and you get the result of each. Set stop_on_error when later requests build on earlier ones. One action deletes at most 10 things, episodes of a series and versions included; delete only what is really needed. Deleting through plugin pages is refused. Check the endpoint with search_docs, its body with api_schema and the current state with api_get first.",
             schema: schema(
                 json!({
                     "requests": {
@@ -124,6 +136,7 @@ pub fn definitions(operator: bool, settings: &Settings) -> Vec<ToolDef> {
                             "required": ["method", "path"]
                         }
                     },
+                    "stop_on_error": { "type": "boolean", "description": "true = the first failure ends the action (steps that depend on each other). Default false." },
                     "label": { "type": "string", "description": "Short button text in the user's language, e.g. \"Lock metadata of 3 titles\"." },
                     "reason": { "type": "string", "description": "One sentence why." }
                 }),
@@ -445,6 +458,7 @@ impl ToolCtx<'_> {
             }
             "api_request" => {
                 let requests = api::check_requests(&input["requests"])?;
+                let deletes = api::check_impact(self.host, self.user.user_id, &requests).await?;
                 let target = match requests.as_slice() {
                     [one] => one.summary(),
                     [first, rest @ ..] => format!("{} (+{} more)", first.summary(), rest.len()),
@@ -455,6 +469,9 @@ impl ToolCtx<'_> {
                     op: ops::API.into(),
                     target,
                     requests,
+                    results: Vec::new(),
+                    stop_on_error: input["stop_on_error"].as_bool().unwrap_or(false),
+                    deletes,
                     label: str_arg(input, "label").unwrap_or_else(|| "Confirm".into()),
                     reason: str_arg(input, "reason").unwrap_or_default(),
                     status: ActionStatus::Pending,
@@ -464,7 +481,7 @@ impl ToolCtx<'_> {
                 let id = action.id;
                 self.proposed.push(action);
                 Ok(format!(
-                    "Shown to the user with its requests and a button (action {id}). Nothing ran yet: it runs only when they confirm, and you will get a note with the result."
+                    "Shown to the user with its requests and a button (action {id}). Nothing ran yet: it runs only when they confirm; then you get a note with the result and continue."
                 ))
             }
             "propose_action" => {
@@ -485,6 +502,9 @@ impl ToolCtx<'_> {
                     op,
                     target,
                     requests: Vec::new(),
+                    results: Vec::new(),
+                    stop_on_error: false,
+                    deletes: 0,
                     label: str_arg(input, "label").unwrap_or_else(|| "Confirm".into()),
                     reason: str_arg(input, "reason").unwrap_or_default(),
                     status: ActionStatus::Pending,
@@ -494,7 +514,7 @@ impl ToolCtx<'_> {
                 let id = action.id;
                 self.proposed.push(action);
                 Ok(format!(
-                    "Shown to the user as a button (action {id}). It runs only when they confirm; you will get a note with the result. Tell them what the button does."
+                    "Shown to the user as a button (action {id}). It runs only when they confirm; then you get a note with the result and continue. Tell them what the button does."
                 ))
             }
             other => Err(ExtError::Invalid(format!("unknown tool {other}"))),
@@ -515,11 +535,8 @@ impl ToolCtx<'_> {
     }
 }
 
-/// Runs a confirmed action with the user's own permissions; `Ok` = what was done.
+/// Runs a confirmed `propose_action` with the user's own permissions; `Ok` = what was done.
 pub async fn execute(host: &Host, user: Uuid, action: &Action) -> ExtResult<String> {
-    if action.op == ops::API {
-        return api::run(host, user, &action.requests).await;
-    }
     let params = if action.op == ops::JOB_RETRY || action.op == ops::JOB_CANCEL {
         let id: Uuid = action
             .target

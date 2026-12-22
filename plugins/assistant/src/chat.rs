@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use kinovna_extensions::host::KvStore;
+use kinovna_extensions::system::ops;
 use kinovna_extensions::types::UserCtx;
 use kinovna_plugin_sdk::{ExtError, ExtResult, Host};
 use serde::{Deserialize, Serialize};
@@ -15,6 +16,7 @@ use time::format_description::well_known::Rfc3339;
 use tokio::task::AbortHandle;
 use uuid::Uuid;
 
+use crate::api::{self, Outcome};
 use crate::llm::{self, Stop, Turn};
 use crate::settings::Settings;
 use crate::tools::{self, Action, ActionStatus, ToolCtx};
@@ -61,6 +63,8 @@ struct Run {
 pub struct Engine {
     host: Host,
     runs: Mutex<HashMap<Uuid, Run>>,
+    /// Lets one message or confirmation in at a time (a double click must not run a change twice).
+    gate: tokio::sync::Mutex<()>,
 }
 
 fn now() -> String {
@@ -104,6 +108,7 @@ impl Engine {
         Arc::new(Self {
             host,
             runs: Mutex::default(),
+            gate: tokio::sync::Mutex::default(),
         })
     }
 
@@ -125,7 +130,7 @@ impl Engine {
             }
             return Ok(run.conversation.clone());
         }
-        let conv: Conversation = self
+        let mut conv: Conversation = self
             .host
             .get(&conv_key(user, id))
             .await?
@@ -134,6 +139,8 @@ impl Engine {
         if conv.user_id != user {
             return Err(ExtError::NotFound);
         }
+        // no run holds it: an action still "running" was cut off by a restart
+        interrupt(&mut conv);
         Ok(conv)
     }
 
@@ -185,9 +192,11 @@ impl Engine {
             .is_some_and(|r| r.status == Status::Running)
     }
 
-    /// The live copy during a run (the page polls it).
+    /// The live copy during a run (the page polls it); a stopped run changes nothing any more.
     fn update(&self, conv: &Conversation) {
-        if let Some(run) = self.runs.lock().expect("runs").get_mut(&conv.id) {
+        if let Some(run) = self.runs.lock().expect("runs").get_mut(&conv.id)
+            && run.status == Status::Running
+        {
             run.conversation = conv.clone();
         }
     }
@@ -223,6 +232,7 @@ impl Engine {
                 "message longer than {MAX_MESSAGE} characters"
             )));
         }
+        let _gate = self.gate.lock().await;
         let mut conv = match id {
             Some(id) => {
                 if self.running(id) {
@@ -250,30 +260,112 @@ impl Engine {
         }
         conv.turns.push(Turn::User { text });
         conv.updated_at = now();
+        let id = conv.id;
+        self.start(ctx, conv, None).await?;
+        Ok(id)
+    }
+
+    /// Runs the assistant in the background; `action` = index of a confirmed action to run first.
+    async fn start(
+        self: &Arc<Self>,
+        ctx: UserCtx,
+        mut conv: Conversation,
+        action: Option<usize>,
+    ) -> ExtResult<()> {
+        // saved before anything runs: an action interrupted by a restart must not run again
         self.save(&conv).await?;
         let id = conv.id;
-        self.runs.lock().expect("runs").insert(
-            id,
-            Run {
-                conversation: conv.clone(),
-                status: Status::Running,
-                abort: None,
-            },
-        );
+        // the lock is held until the task is registered, so a stop always finds its handle
+        let mut runs = self.runs.lock().expect("runs");
         let engine = Arc::clone(self);
+        let snapshot = conv.clone();
         let task = tokio::spawn(async move {
-            let result = engine.answer(&ctx, &mut conv).await;
+            if let Some(index) = action {
+                engine.run_action(&ctx, &mut conv, index).await;
+            }
+            let result = if continues(&conv) {
+                engine.answer(&ctx, &mut conv).await
+            } else {
+                Ok(())
+            };
             engine
                 .finish(conv, result.err().map(|e| e.to_string()))
                 .await;
         });
-        if let Some(run) = self.runs.lock().expect("runs").get_mut(&id) {
-            run.abort = Some(task.abort_handle());
+        runs.insert(
+            id,
+            Run {
+                conversation: snapshot,
+                status: Status::Running,
+                abort: Some(task.abort_handle()),
+            },
+        );
+        Ok(())
+    }
+
+    /// Runs a confirmed action and leaves its result as a note for the model.
+    async fn run_action(&self, ctx: &UserCtx, conv: &mut Conversation, index: usize) {
+        let user = ctx.user_id;
+        let report = if conv.actions[index].op == ops::API {
+            self.run_requests(user, conv, index).await
+        } else {
+            tools::execute(&self.host, user, &conv.actions[index]).await
+        };
+        let action = &mut conv.actions[index];
+        let (status, text) = match report {
+            Ok(text) if action.results.iter().all(|r| r.ok) => (ActionStatus::Done, text),
+            Ok(text) if action.results.iter().any(|r| r.ok) => (ActionStatus::Partial, text),
+            Ok(text) => (ActionStatus::Failed, text),
+            Err(e) => (ActionStatus::Failed, e.to_string()),
+        };
+        action.status = status;
+        action.result = Some(text.clone());
+        let outcome = match status {
+            ActionStatus::Done => "succeeded",
+            ActionStatus::Partial => "succeeded only partly",
+            _ => "failed",
+        };
+        let note = format!(
+            "{CONFIRMED} \"{}\" ({} {}) and it {outcome}: {text}",
+            action.label, action.op, action.target
+        );
+        conv.turns.push(Turn::Note { text: note });
+        conv.updated_at = now();
+        self.update(conv);
+        if let Err(e) = self.save(conv).await {
+            eprintln!("assistant: saving the conversation failed: {e}");
         }
-        Ok(id)
+    }
+
+    async fn run_requests(
+        &self,
+        user: Uuid,
+        conv: &mut Conversation,
+        index: usize,
+    ) -> ExtResult<String> {
+        let requests = conv.actions[index].requests.clone();
+        // the library may have changed since the proposal
+        api::check_impact(&self.host, user, &requests).await?;
+        for request in &requests {
+            let action = &conv.actions[index];
+            let before: Vec<_> = requests.iter().zip(&action.results).collect();
+            let outcome = match api::skip_reason(request, &before, action.stop_on_error) {
+                Some(reason) => Outcome {
+                    ok: false,
+                    error: Some(reason.into()),
+                },
+                None => api::run(&self.host, user, request).await,
+            };
+            conv.actions[index].results.push(outcome);
+            self.update(conv);
+        }
+        Ok(api::report(&requests, &conv.actions[index].results))
     }
 
     async fn finish(&self, mut conv: Conversation, error: Option<String>) {
+        if !self.running(conv.id) {
+            return;
+        }
         if let Some(error) = error {
             conv.turns.push(Turn::Error { text: error });
         }
@@ -306,6 +398,7 @@ impl Engine {
         {
             run.conversation.turns.pop();
         }
+        interrupt(&mut run.conversation);
         run.conversation.turns.push(Turn::Error {
             text: "stopped by the user".into(),
         });
@@ -322,14 +415,16 @@ impl Engine {
         true
     }
 
-    /// Confirms or dismisses a proposed action; the result goes to the model as a note.
+    /// Confirms or dismisses a proposed action. A confirmed one runs in the background, its result
+    /// goes to the model as a note and the model goes on by itself once no action waits.
     pub async fn resolve(
-        &self,
-        ctx: &UserCtx,
+        self: &Arc<Self>,
+        ctx: UserCtx,
         id: Uuid,
         action: Uuid,
         confirm: bool,
     ) -> ExtResult<Value> {
+        let _gate = self.gate.lock().await;
         if self.running(id) {
             return Err(ExtError::Invalid("the assistant is still answering".into()));
         }
@@ -342,39 +437,24 @@ impl Engine {
         if conv.actions[index].status != ActionStatus::Pending {
             return Err(ExtError::Invalid("the action was already handled".into()));
         }
-        let note = if confirm {
-            match tools::execute(&self.host, ctx.user_id, &conv.actions[index]).await {
-                Ok(done) => {
-                    conv.actions[index].status = ActionStatus::Done;
-                    let note = format!(
-                        "the user confirmed \"{}\" ({} {}) and it succeeded: {done}",
-                        conv.actions[index].label,
-                        conv.actions[index].op,
-                        conv.actions[index].target
-                    );
-                    conv.actions[index].result = Some(done);
-                    note
-                }
-                Err(e) => {
-                    conv.actions[index].status = ActionStatus::Failed;
-                    conv.actions[index].result = Some(e.to_string());
-                    format!(
-                        "the user confirmed \"{}\" ({} {}) but it failed: {e}",
-                        conv.actions[index].label,
-                        conv.actions[index].op,
-                        conv.actions[index].target
-                    )
-                }
-            }
+        conv.updated_at = now();
+        if confirm {
+            conv.actions[index].status = ActionStatus::Running;
         } else {
             conv.actions[index].status = ActionStatus::Dismissed;
-            format!("the user dismissed \"{}\"", conv.actions[index].label)
-        };
-        conv.turns.push(Turn::Note { text: note });
-        conv.updated_at = now();
-        self.save(&conv).await?;
-        self.update(&conv);
-        Ok(serde_json::to_value(&conv.actions[index]).unwrap_or(Value::Null))
+            let text = format!("the user dismissed \"{}\"", conv.actions[index].label);
+            conv.turns.push(Turn::Note { text });
+        }
+        let reply = serde_json::to_value(&conv.actions[index]).unwrap_or(Value::Null);
+        if confirm || continues(&conv) {
+            self.start(ctx, conv, confirm.then_some(index)).await?;
+        } else {
+            self.save(&conv).await?;
+            if let Some(run) = self.runs.lock().expect("runs").get_mut(&id) {
+                run.conversation = conv;
+            }
+        }
+        Ok(reply)
     }
 
     // ---- the loop
@@ -438,6 +518,51 @@ impl Engine {
             "stopped after {} lookups without a final answer; ask more specifically or raise the limit in the settings",
             settings.max_steps
         )))
+    }
+}
+
+/// Start of the note about a confirmed action.
+const CONFIRMED: &str = "the user confirmed";
+
+/// Should the model answer now? After a question always; after actions once none of them waits
+/// for the user and at least one ran since its last reply.
+fn continues(conv: &Conversation) -> bool {
+    let mut confirmed = false;
+    for turn in conv.turns.iter().rev() {
+        match turn {
+            Turn::User { .. } => return true,
+            Turn::Note { text } => confirmed |= text.starts_with(CONFIRMED),
+            _ => break,
+        }
+    }
+    confirmed
+        && !conv
+            .actions
+            .iter()
+            .any(|a| a.status == ActionStatus::Pending)
+}
+
+/// Closes actions cut off in the middle (a stop or a restart); they never run again.
+fn interrupt(conv: &mut Conversation) {
+    for action in &mut conv.actions {
+        if action.status != ActionStatus::Running {
+            continue;
+        }
+        let done = action.results.iter().filter(|r| r.ok).count();
+        action.status = if done > 0 {
+            ActionStatus::Partial
+        } else {
+            ActionStatus::Failed
+        };
+        let text = format!(
+            "interrupted after {} of {} requests; the one in progress may have run too",
+            action.results.len(),
+            action.requests.len().max(1)
+        );
+        conv.turns.push(Turn::Note {
+            text: format!("{CONFIRMED} \"{}\" but it was {text}", action.label),
+        });
+        action.result = Some(text);
     }
 }
 
@@ -515,8 +640,8 @@ const SYSTEM: &str = r#"You are the assistant built into Kinovna, a self-hosted 
 - Product questions (features, settings, where something is, how plugins work): look it up with search_docs first and answer from what you found. If the docs do not cover it, say so instead of guessing.
 - Problems ("it does not play", "a scan found nothing", "a plugin fails"): investigate before answering. Typical order: get_logs with level=warn (narrow with plugin or contains), server_status (overview, attention), jobs with status=failed, tasks, plugins, settings. Read the actual errors, connect them to the cause, and explain it in plain words with the concrete fix.
 - You can fix almost anything the asking user could do in the apps: read anything with api_get, change anything with api_request (metadata, matches, locks, files, libraries, users, roles, settings…), plus propose_action for tasks, jobs and plugin restarts. Find the endpoint with search_docs ("HTTP API reference"), get its exact body with api_schema, check the current state with api_get, then propose the change. Do the work instead of telling the user to click through the UI; only a decision that needs a human (which of several TMDB matches is right, whether to delete something) goes to them first, and then you carry it out.
-- Every change waits for the user's confirmation; group the requests of one fix into one action. Never claim a change was made unless a note says it succeeded. Afterwards verify with api_get.
-- Deleting: only when it is really needed, never as a shortcut, at most 10 things per action; say exactly what will be deleted. Never delete libraries, storage roots, users or files on disk unless the user explicitly asked for that very thing.
+- Every change waits for the user's confirmation; group the requests of one fix into one action. Never claim a change was made unless a note says it succeeded. After a confirmed action you continue by yourself: verify the result with api_get, say briefly what went through and what did not, and propose the next step only if something is left. Do not repeat a request that failed without changing something.
+- Deleting: only when it is really needed, never as a shortcut, at most 10 things per action (a series counts with all its episodes and versions, a storage root with all its versions; the server counts and refuses more); say exactly what will be deleted. Never delete libraries, storage roots, users or files on disk unless the user explicitly asked for that very thing.
 - Quote only the log lines that matter. Never repeat secrets; values shown as [redacted] stay that way.
 - Be concise: the answer first, then the reason and the steps. Use Markdown (short lists, `code` for paths, keys and IDs). Refer to web UI pages by their names and paths.
 
@@ -539,6 +664,93 @@ mod tests {
             "Proč nejde HLS?"
         );
         assert_eq!(title_of(&"a".repeat(80)).chars().count(), 61);
+    }
+
+    fn action(status: ActionStatus, results: Vec<Outcome>) -> Action {
+        Action {
+            id: Uuid::now_v7(),
+            op: ops::API.into(),
+            target: "PUT /api/v1/x (+1 more)".into(),
+            requests: vec![
+                api::ApiRequest {
+                    method: "PUT".into(),
+                    path: "/api/v1/x".into(),
+                    body: None,
+                };
+                2
+            ],
+            results,
+            stop_on_error: false,
+            deletes: 0,
+            label: "Fix".into(),
+            reason: String::new(),
+            status,
+            result: None,
+            turn: 0,
+        }
+    }
+
+    fn conversation(turns: Vec<Turn>, actions: Vec<Action>) -> Conversation {
+        Conversation {
+            id: Uuid::now_v7(),
+            user_id: Uuid::now_v7(),
+            title: "t".into(),
+            created_at: now(),
+            updated_at: now(),
+            turns,
+            actions,
+        }
+    }
+
+    #[test]
+    fn goes_on_only_after_the_last_waiting_action() {
+        let user = Turn::User { text: "fix".into() };
+        let reply = Turn::Assistant {
+            text: "Confirm.".into(),
+            calls: vec![],
+            raw: None,
+        };
+        let confirmed = Turn::Note {
+            text: format!("{CONFIRMED} \"Fix\" and it succeeded"),
+        };
+        let dismissed = Turn::Note {
+            text: "the user dismissed \"Fix\"".into(),
+        };
+        let pending = || vec![action(ActionStatus::Pending, vec![])];
+        assert!(continues(&conversation(vec![user.clone()], vec![])));
+        let turns = vec![user, reply, confirmed, dismissed.clone()];
+        assert!(!continues(&conversation(turns[..3].to_vec(), pending())));
+        assert!(continues(&conversation(turns.clone(), vec![])));
+        // nothing ran: nothing to check
+        let only_dismissed = vec![turns[0].clone(), turns[1].clone(), dismissed];
+        assert!(!continues(&conversation(only_dismissed, vec![])));
+    }
+
+    #[test]
+    fn an_interrupted_action_never_waits_or_runs_again() {
+        let ok = Outcome {
+            ok: true,
+            error: None,
+        };
+        let mut conv = conversation(
+            vec![],
+            vec![
+                action(ActionStatus::Running, vec![ok]),
+                action(ActionStatus::Running, vec![]),
+                action(ActionStatus::Pending, vec![]),
+            ],
+        );
+        interrupt(&mut conv);
+        let statuses: Vec<_> = conv.actions.iter().map(|a| a.status).collect();
+        assert_eq!(
+            statuses,
+            [
+                ActionStatus::Partial,
+                ActionStatus::Failed,
+                ActionStatus::Pending
+            ]
+        );
+        assert_eq!(conv.turns.len(), 2);
     }
 
     #[test]

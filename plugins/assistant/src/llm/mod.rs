@@ -64,7 +64,7 @@ pub enum Turn {
         results: Vec<ToolOutput>,
     },
     /// What happened outside the model (a confirmed action); the model reads it with the next
-    /// user message.
+    /// user message, or in a message of its own when it continues by itself.
     Note {
         text: String,
     },
@@ -113,6 +113,15 @@ pub fn from_settings(settings: &Settings) -> ExtResult<Box<dyn Llm>> {
 
 /// Notes are read together with the next user message: both APIs want user and assistant
 /// turns to alternate. Returns the user text with the notes before it.
+/// Asks the model to go on after a confirmed action. Part of the replayed history: changing it
+/// changes earlier messages, which models with bound thinking blocks may reject.
+const CONTINUE: &str = "Continue: check the result, then finish or propose the next step.";
+
+/// Notes no user message followed, as a message of their own (`None` = there are none).
+pub(crate) fn notes_alone(notes: &mut Vec<String>) -> Option<String> {
+    (!notes.is_empty()).then(|| with_notes(notes, CONTINUE))
+}
+
 pub(crate) fn with_notes(notes: &mut Vec<String>, text: &str) -> String {
     if notes.is_empty() {
         return text.to_owned();

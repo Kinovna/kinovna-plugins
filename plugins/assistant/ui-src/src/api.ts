@@ -22,7 +22,7 @@ export type Item =
 	| { kind: 'user' | 'assistant' | 'note' | 'error'; turn: number; text: string }
 	| { kind: 'tool'; turn: number; name: string; input: Record<string, unknown>; output: string | null; is_error: boolean };
 
-export type ActionStatus = 'pending' | 'done' | 'failed' | 'dismissed';
+export type ActionStatus = 'pending' | 'running' | 'done' | 'partial' | 'failed' | 'dismissed';
 
 export interface Action {
 	id: string;
@@ -35,6 +35,10 @@ export interface Action {
 	turn: number;
 	/** Requests of an `api` action, run in order after confirmation. */
 	requests?: { method: string; path: string; body?: unknown }[];
+	/** Results of the requests so far, in the same order. */
+	results?: { ok: boolean; error?: string }[];
+	/** Things the action deletes, counted by the server. */
+	deletes?: number;
 }
 
 export interface Conversation {

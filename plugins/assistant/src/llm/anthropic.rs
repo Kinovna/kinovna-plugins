@@ -11,7 +11,7 @@ use anthropic::types::beta::messages::{
 };
 use kinovna_plugin_sdk::{ExtError, ExtResult, async_trait};
 
-use super::{Llm, Raw, Reply, Stop, ToolCall, ToolDef, Turn, with_notes};
+use super::{Llm, Raw, Reply, Stop, ToolCall, ToolDef, Turn, notes_alone, with_notes};
 use crate::settings::Settings;
 
 const PROVIDER: &str = "anthropic";
@@ -58,6 +58,11 @@ impl Claude {
         let mut out = Vec::with_capacity(turns.len());
         let mut notes = Vec::new();
         for turn in turns {
+            if let Turn::Assistant { .. } | Turn::Error { .. } = turn
+                && let Some(text) = notes_alone(&mut notes)
+            {
+                out.push(BetaMessageParam::user(text));
+            }
             match turn {
                 Turn::Note { text } => notes.push(text.clone()),
                 Turn::Error { text } => {
@@ -107,6 +112,9 @@ impl Claude {
                     out.push(BetaMessageParam::user(blocks));
                 }
             }
+        }
+        if let Some(text) = notes_alone(&mut notes) {
+            out.push(BetaMessageParam::user(text));
         }
         Ok(out)
     }

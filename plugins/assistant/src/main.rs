@@ -34,7 +34,7 @@ use crate::settings::Settings;
 pub const ID: &str = "assistant";
 /// Using the assistant (administrators always can).
 const USE: &str = "plugin.assistant.use";
-const DESCRIPTION: &str = "AI assistant that knows Kinovna inside out: ask how anything works, where a setting is or why something does not play. For administrators it reads the server logs, overview, tasks, jobs, plugins and settings – always with the asking user's own permissions – finds the cause and fixes it: anything you could do in the apps (titles and their matches, metadata, files, libraries, users, settings, tasks, plugins), through the server API and always only after you confirm; one action deletes at most 10 things. Works with Claude (Anthropic API), DeepSeek, Google Gemini or any OpenAI-compatible server (OpenAI, Ollama, LM Studio). Secrets are removed from everything sent to the AI.";
+const DESCRIPTION: &str = "AI assistant that knows Kinovna inside out: ask how anything works, where a setting is or why something does not play. For administrators it reads the server logs, overview, tasks, jobs, plugins and settings – always with the asking user's own permissions – finds the cause and fixes it: anything you could do in the apps (titles and their matches, metadata, files, libraries, users, settings, tasks, plugins), through the server API and always only after you confirm; one action deletes at most 10 things, episodes and versions included. Works with Claude (Anthropic API), DeepSeek, Google Gemini or any OpenAI-compatible server (OpenAI, Ollama, LM Studio). Secrets are removed from everything sent to the AI.";
 
 #[derive(Default)]
 struct Assistant {
@@ -159,7 +159,7 @@ impl Plugin for Assistant {
             }
             "resolve" => {
                 let p: ResolveParams = params(call.params)?;
-                engine.resolve(&ctx, p.id, p.action, p.confirm).await
+                engine.resolve(ctx, p.id, p.action, p.confirm).await
             }
             other => Err(ExtError::Invalid(format!("unknown method {other}"))),
         }

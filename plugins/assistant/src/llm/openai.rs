@@ -7,7 +7,7 @@ use std::time::Duration;
 use kinovna_plugin_sdk::{ExtError, ExtResult, async_trait};
 use serde_json::{Value, json};
 
-use super::{Llm, Raw, Reply, Stop, ToolCall, ToolDef, Turn, with_notes};
+use super::{Llm, Raw, Reply, Stop, ToolCall, ToolDef, Turn, notes_alone, with_notes};
 
 pub struct OpenAi {
     http: reqwest::Client,
@@ -41,6 +41,11 @@ fn messages(system: &str, turns: &[Turn], provider: &str, model: &str) -> Vec<Va
     let mut out = vec![json!({ "role": "system", "content": system })];
     let mut notes = Vec::new();
     for turn in turns {
+        if let Turn::Assistant { .. } | Turn::Error { .. } = turn
+            && let Some(text) = notes_alone(&mut notes)
+        {
+            out.push(json!({ "role": "user", "content": text }));
+        }
         match turn {
             Turn::Note { text } => notes.push(text.clone()),
             Turn::Error { text } => {
@@ -85,6 +90,9 @@ fn messages(system: &str, turns: &[Turn], provider: &str, model: &str) -> Vec<Va
                 }
             }
         }
+    }
+    if let Some(text) = notes_alone(&mut notes) {
+        out.push(json!({ "role": "user", "content": text }));
     }
     out
 }
@@ -241,6 +249,25 @@ mod tests {
                 .unwrap()
                 .starts_with("[Note from Kinovna: task ran]")
         );
+    }
+
+    #[test]
+    fn a_note_without_a_question_becomes_its_own_message() {
+        let note = Turn::Note {
+            text: "task ran".into(),
+        };
+        let reply = Turn::Assistant {
+            text: "Checked.".into(),
+            calls: vec![],
+            raw: None,
+        };
+        let before = messages("sys", std::slice::from_ref(&note), "openai", "m");
+        assert_eq!(before.len(), 2);
+        assert!(before[1]["content"].as_str().unwrap().contains("Continue"));
+        // the history only grows: the same message stays once the model answered
+        let after = messages("sys", &[note, reply], "openai", "m");
+        assert_eq!(after[..2], before[..]);
+        assert_eq!(after[2]["role"], "assistant");
     }
 
     #[test]

@@ -4,9 +4,9 @@
 
 ## Assistant (`assistant`)
 
-AI assistant that knows Kinovna inside out: ask how anything works, where a setting is or why something does not play. For administrators it reads the server logs, overview, tasks, jobs, plugins and settings – always with the asking user's own permissions – finds the cause and proposes fixes (run a task, retry a job, restart a plugin) that run only after you confirm. Works with Claude (Anthropic API), DeepSeek, Google Gemini or any OpenAI-compatible server (OpenAI, Ollama, LM Studio). Secrets are removed from everything sent to the AI.
+AI assistant that knows Kinovna inside out: ask how anything works, where a setting is or why something does not play. For administrators it reads the server logs, overview, tasks, jobs, plugins and settings – always with the asking user's own permissions – finds the cause and fixes it: anything you could do in the apps (titles and their matches, metadata, files, libraries, users, settings, tasks, plugins), through the server API and always only after you confirm; one action deletes at most 10 things. Works with Claude (Anthropic API), DeepSeek, Google Gemini or any OpenAI-compatible server (OpenAI, Ollama, LM Studio). Secrets are removed from everything sent to the AI.
 
-Latest version: 0.2.0. Permissions: network, library.read, system.read, system.manage.
+Latest version: 0.3.0. Permissions: network, library.read, system.read, system.manage.
 
 ## Bugs & requests (`bugs`)
 
@@ -78,7 +78,7 @@ Latest version: 1.1.0. Permissions: library.read, users.read, network, notificat
 
 AI translation of subtitles through SubTranslate (svsub.net) with your own AI key (Gemini, OpenAI, Anthropic, DeepSeek): translate the subtitles of a movie, an episode, a season or a whole series from the title page. Translations run in the background, are saved next to the video (Movie.cs.srt) and attached to the title; progress, retries and the queue are on the Subtitle translations page.
 
-Latest version: 1.0.5. Permissions: network, library.read, files.read, files.write, notifications, users.read.
+Latest version: 1.0.6. Permissions: network, library.read, files.read, files.write, notifications, users.read.
 
 ## Trakt (`trakt`)
 
