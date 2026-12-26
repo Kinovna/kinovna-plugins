@@ -622,6 +622,25 @@
       ],
       "versions": [
         {
+          "version": "1.13.1",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.13.1/kinovna-plugin-filemanager_1.13.1_linux_x86_64.zip",
+              "sha256": "edd6bb34f819f72a3718d7aa838d44d01adcd159156297021b22c4ffe61d5d00"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.13.1/kinovna-plugin-filemanager_1.13.1_windows_x86_64.zip",
+              "sha256": "16c34f505f7741103f7713cbb12c76626c1417e7a3ce0b089ea088345a96a073"
+            }
+          ]
+        },
+        {
           "version": "1.13.0",
           "protocol": 1,
           "notes": "Name templates for renaming by metadata: Release, Plex/Jellyfin and Sonarr presets or a custom template with tokens and preview.",
