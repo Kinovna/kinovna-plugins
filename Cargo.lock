@@ -1312,7 +1312,7 @@ dependencies = [
 
 [[package]]
 name = "kinovna-plugin-filemanager"
-version = "1.13.0"
+version = "1.13.1"
 dependencies = [
  "kinovna-extensions",
  "kinovna-plugin-archive-kit",

@@ -5,6 +5,7 @@
 //!
 //! Moving between roots (another disk) can take long: it runs in the background as an operation, the UI polls
 //! its state (`operations`). Copies and archive extraction (7-Zip, see [`extract`]) run the same way.
+//! Only [`MAX_RUNNING`] operations run at once, the others wait in a queue.
 
 mod copy;
 mod extract;
@@ -25,6 +26,7 @@ use kinovna_plugin_sdk::{
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use tokio::sync::Semaphore;
 use uuid::Uuid;
 
 pub const ID: &str = "filemanager";
@@ -36,13 +38,25 @@ const LIBRARY_DELETE: &str = "library.delete";
 const NAMING: &str = "naming";
 /// How many finished operations the plugin remembers.
 const KEEP_OPERATIONS: usize = 20;
+/// How many operations run at once (all users together). Each one reads and writes whole media files:
+/// dozens in parallel (a season of archives selected at once) make the disks seek all the time, which
+/// is slower overall and starves playback from the same storage.
+const MAX_RUNNING: usize = 2;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 enum OperationState {
+    /// Waits for a free slot (see [`MAX_RUNNING`]).
+    Queued,
     Running,
     Done,
     Failed,
+}
+
+impl OperationState {
+    fn finished(self) -> bool {
+        matches!(self, Self::Done | Self::Failed)
+    }
 }
 
 /// Background operation: move between roots, copy.
@@ -62,11 +76,22 @@ struct Operation {
 /// Operation progress report.
 type Progress = Arc<dyn Fn(f64) + Send + Sync>;
 
-#[derive(Default)]
 struct FileManager {
     /// Shared with background tasks, which write the result into it.
     operations: Arc<Mutex<Vec<Operation>>>,
     next_id: AtomicU64,
+    /// Slots for running operations; waiting ones get them in the order they were started.
+    slots: Arc<Semaphore>,
+}
+
+impl Default for FileManager {
+    fn default() -> Self {
+        Self {
+            operations: Arc::default(),
+            next_id: AtomicU64::default(),
+            slots: Arc::new(Semaphore::new(MAX_RUNNING)),
+        }
+    }
 }
 
 #[derive(Deserialize)]
@@ -384,13 +409,13 @@ impl FileManager {
                 kind,
                 from,
                 to,
-                state: OperationState::Running,
+                state: OperationState::Queued,
                 progress: None,
                 error: None,
             });
             // old finished operations removed
             while ops.len() > KEEP_OPERATIONS {
-                let Some(i) = ops.iter().position(|o| o.state != OperationState::Running) else {
+                let Some(i) = ops.iter().position(|o| o.state.finished()) else {
                     break;
                 };
                 ops.remove(i);
@@ -411,7 +436,18 @@ impl FileManager {
         };
         let task = work(progress);
         let ops = Arc::clone(&self.operations);
+        let slots = Arc::clone(&self.slots);
         tokio::spawn(async move {
+            // held until the operation ends; the semaphore is never closed
+            let _slot = slots.acquire_owned().await.expect("operation slots");
+            if let Some(op) = ops
+                .lock()
+                .expect("operations")
+                .iter_mut()
+                .find(|o| o.id == id)
+            {
+                op.state = OperationState::Running;
+            }
             let result = task.await;
             if let Some(op) = ops
                 .lock()
@@ -776,4 +812,49 @@ impl Plugin for FileManager {
 
 fn main() {
     kinovna_plugin_sdk::run(FileManager::default());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn target() -> FileTarget {
+        FileTarget {
+            root_id: Uuid::nil(),
+            path: "a.zip".into(),
+        }
+    }
+
+    fn count(files: &FileManager, state: OperationState) -> usize {
+        let ops = files.operations.lock().unwrap();
+        ops.iter().filter(|o| o.state == state).count()
+    }
+
+    /// A whole season selected at once: only `MAX_RUNNING` run, the rest wait and all of them finish.
+    #[tokio::test]
+    async fn operations_wait_for_a_free_slot() {
+        let files = FileManager::default();
+        let release = Arc::new(Semaphore::new(0));
+        for _ in 0..24 {
+            let release = Arc::clone(&release);
+            files.start("extract", target(), target(), move |_| async move {
+                release.acquire().await.unwrap().forget();
+                Ok(())
+            });
+        }
+        let settle = || tokio::time::sleep(std::time::Duration::from_millis(50));
+        settle().await;
+        // waiting operations are not dropped from the list, even over KEEP_OPERATIONS
+        assert_eq!(count(&files, OperationState::Running), MAX_RUNNING);
+        assert_eq!(count(&files, OperationState::Queued), 24 - MAX_RUNNING);
+
+        release.add_permits(1);
+        settle().await;
+        assert_eq!(count(&files, OperationState::Done), 1);
+        assert_eq!(count(&files, OperationState::Running), MAX_RUNNING);
+
+        release.add_permits(23);
+        settle().await;
+        assert_eq!(count(&files, OperationState::Done), 24);
+    }
 }

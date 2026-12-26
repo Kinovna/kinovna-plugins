@@ -52,7 +52,8 @@ export interface Operation {
 	kind: 'move' | 'copy' | 'extract';
 	from: FileTarget;
 	to: FileTarget;
-	state: 'running' | 'done' | 'failed';
+	/** `queued` = waits for a free slot (only a few run at once). */
+	state: 'queued' | 'running' | 'done' | 'failed';
 	/** 0–1 (copy), `null` for a move. */
 	progress: number | null;
 	error: string | null;

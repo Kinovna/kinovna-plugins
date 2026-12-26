@@ -3,6 +3,7 @@
 	import {
 		ArrowUp,
 		Clapperboard,
+		Clock,
 		Copy,
 		Eye,
 		File,
@@ -87,6 +88,7 @@
 	let root = $derived(roots.find((r) => r.id === rootId));
 	let editable = $derived(canWrite && Boolean(root?.writable));
 	let running = $derived(operations.filter((o) => o.state === 'running'));
+	let queued = $derived(operations.filter((o) => o.state === 'queued').length);
 	let shown = $derived.by(() => {
 		if (results) return results.entries;
 		const needle = filter.trim().toLowerCase();
@@ -370,7 +372,9 @@
 		extract: ['extracted', 'extractFailed']
 	} as const;
 
-	/** State of background moves: while any is running, it polls every second. */
+	const active = (state: Operation['state'] | undefined) => state === 'queued' || state === 'running';
+
+	/** State of background operations: while any is running or waiting, it polls every second. */
 	function watchOperations(_node: HTMLElement) {
 		const timer = setInterval(async () => {
 			const before = new Map(operations.map((o) => [o.id, o.state]));
@@ -381,7 +385,7 @@
 			}
 			let changed = false;
 			for (const op of operations) {
-				if (before.get(op.id) !== 'running' || op.state === 'running') continue;
+				if (!active(before.get(op.id)) || active(op.state)) continue;
 				changed = true;
 				const name = baseName(op.from.path);
 				const [doneKey, failedKey] = OPERATION_TEXTS[op.kind];
@@ -528,10 +532,11 @@
 			</p>
 		{/if}
 
-		{#if running.length > 0}
+		{#if running.length > 0 || queued > 0}
 			<div class="border-b border-line bg-surface px-4 py-2 text-xs text-muted" {@attach watchOperations}>
 				<span class="font-semibold text-text">{t('operations')}:</span>
 				{#each running as op (op.id)}<span class="ml-2 inline-flex items-center gap-1">{#if op.kind === 'copy'}<Copy size={12} class="text-accent" />{:else if op.kind === 'extract'}<PackageOpen size={12} class="text-accent" />{:else}<RefreshCw size={12} class="animate-spin" />{/if}{baseName(op.from.path)}{#if op.progress !== null}<span class="tabular-nums text-faint">{Math.round(op.progress * 100)} %</span>{/if}</span>{/each}
+				{#if queued > 0}<span class="ml-2 inline-flex items-center gap-1 text-faint"><Clock size={12} />{t('queued', { count: String(queued) })}</span>{/if}
 			</div>
 		{/if}
 
