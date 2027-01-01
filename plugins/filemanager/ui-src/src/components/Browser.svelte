@@ -595,10 +595,10 @@
 								<input type="checkbox" class="accent-accent" checked={allSelected} disabled={shown.length === 0} aria-label={t('selectAll')} onclick={toggleAll} />
 							</th>
 						{/if}
-						<th class="px-4 py-2 font-medium">{t('name')}</th>
+						<th class="w-full px-4 py-2 font-medium">{t('name')}</th>
 						<th class="w-28 px-4 py-2 text-right font-medium">{t('size')}</th>
 						<th class="w-44 px-4 py-2 font-medium">{t('modified')}</th>
-						<th class="w-60 px-4 py-2"></th>
+						<th class="px-4 py-2"></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -618,7 +618,7 @@
 									<input type="checkbox" class="accent-accent" checked={selected.has(entry.path)} aria-label={t('select')} onclick={(e) => toggle(index, e)} />
 								</td>
 							{/if}
-							<td class="px-4 py-2">
+							<td class="w-full max-w-0 px-4 py-2">
 								<div class="flex min-w-0 items-center gap-2">
 									{#if entry.dir}
 										<button class="flex min-w-0 items-center gap-2 text-left hover:text-accent" disabled={loading} onclick={() => open(rootId, entry.path)}>
@@ -651,8 +651,8 @@
 									{/if}
 								</div>
 							</td>
-							<td class="px-4 py-2 text-right text-muted tabular-nums">{formatSize(entry.size)}</td>
-							<td class="px-4 py-2 text-muted">{entry.modified ? dateFormat.format(new Date(entry.modified)) : ''}</td>
+							<td class="px-4 py-2 text-right whitespace-nowrap text-muted tabular-nums">{formatSize(entry.size)}</td>
+							<td class="px-4 py-2 whitespace-nowrap text-muted tabular-nums">{entry.modified ? dateFormat.format(new Date(entry.modified)) : ''}</td>
 							<td class="px-4 py-2">
 								<div class="flex justify-end gap-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
 									{#if !entry.dir}
