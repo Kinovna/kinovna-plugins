@@ -622,6 +622,25 @@
       ],
       "versions": [
         {
+          "version": "1.15.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.15.0/kinovna-plugin-filemanager_1.15.0_linux_x86_64.zip",
+              "sha256": "789bc05602ab75e70bd5ed35deab5145c926ebcc76860a95e508bcd4bcc53877"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.15.0/kinovna-plugin-filemanager_1.15.0_windows_x86_64.zip",
+              "sha256": "a27019d4827eaf51dd77c82f1f64530b0eaaf98e7b9ff9603dccf1c845083c50"
+            }
+          ]
+        },
+        {
           "version": "1.14.0",
           "protocol": 1,
           "notes": "",
