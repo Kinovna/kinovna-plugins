@@ -151,6 +151,8 @@ export function filesApi(kinovna: Kinovna) {
 				'upload',
 				items.map(({ file, path }) => ({ file, params: { root_id, path: joinPath(dir, path) } }))
 			),
+		/** Signed link to download a file (the browser saves it). */
+		downloadLink: (root_id: string, path: string) => kinovna.call<{ url: string }>('download', { root_id, path }),
 		remove: (root_id: string, path: string, recursive: boolean) => kinovna.call<null>('delete', { root_id, path, recursive }),
 		search: (root_id: string, path: string, query: string) => kinovna.call<SearchResult>('search', { root_id, path, query }),
 		operations: () => kinovna.call<Operation[]>('operations'),

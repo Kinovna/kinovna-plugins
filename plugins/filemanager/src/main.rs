@@ -583,6 +583,14 @@ impl Plugin for FileManager {
                         .await?,
                 )
             }
+            "download" => {
+                let p: PathParams = params(call.params)?;
+                let target = FileTarget {
+                    root_id: p.root_id,
+                    path: p.path,
+                };
+                to_value(host.download_link(call.ctx.user_id, target).await?)
+            }
             "search" => to_value(search_files(host, params(call.params)?).await?),
             // the browser uploads data directly to the server, the plugin only checks permission and opens the upload
             "upload" => {

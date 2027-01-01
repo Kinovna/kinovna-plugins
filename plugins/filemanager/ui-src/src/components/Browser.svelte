@@ -5,6 +5,7 @@
 		Clapperboard,
 		Clock,
 		Copy,
+		Download,
 		Eye,
 		File,
 		FileImage,
@@ -257,6 +258,14 @@
 		moving = paths;
 		transfer = mode;
 		moveOpen = true;
+	}
+
+	async function download(entry: FileEntry) {
+		try {
+			kinovna.download((await api.downloadLink(rootId, entry.path)).url);
+		} catch (e) {
+			fail(e);
+		}
 	}
 
 	// upload: Kinovna sends the data (it continues after leaving the page), the plugin only opens it
@@ -648,6 +657,7 @@
 								<div class="flex justify-end gap-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
 									{#if !entry.dir}
 										<Button variant="ghost" size="sm" title={t('preview')} onclick={() => preview(entry)}><Eye size={14} /></Button>
+										<Button variant="ghost" size="sm" title={t('download')} onclick={() => download(entry)}><Download size={14} /></Button>
 									{/if}
 									{#if canEditTracks && !entry.dir && VIDEO.test(entry.name)}
 										<Button variant="ghost" size="sm" title={t('editTracks')} onclick={() => kinovna.navigate(mediaEditHref(rootId, entry.path))}><SlidersHorizontal size={14} /></Button>

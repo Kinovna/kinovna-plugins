@@ -12,7 +12,7 @@ importers:
     dependencies:
       '@kinovna/plugin-ui':
         specifier: github:Kinovna/kinovna-sdk#master&path:js/plugin-ui
-        version: https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/2b605a1c369dfc7ea257115e9e078db7a678f056#path:js/plugin-ui(@lucide/svelte@1.94.0(svelte@5.59.2))(svelte@5.59.2)
+        version: https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/df9b56db12a29a65b677ca2f0a41b55603124961#path:js/plugin-ui(@lucide/svelte@1.94.0(svelte@5.59.2))(svelte@5.59.2)
       '@lucide/svelte':
         specifier: latest
         version: 1.94.0(svelte@5.59.2)
@@ -52,7 +52,7 @@ importers:
     dependencies:
       '@kinovna/plugin-ui':
         specifier: github:Kinovna/kinovna-sdk#master&path:js/plugin-ui
-        version: https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/2b605a1c369dfc7ea257115e9e078db7a678f056#path:js/plugin-ui(@lucide/svelte@1.84.0(svelte@5.59.2))(svelte@5.59.2)
+        version: https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/df9b56db12a29a65b677ca2f0a41b55603124961#path:js/plugin-ui(@lucide/svelte@1.84.0(svelte@5.59.2))(svelte@5.59.2)
       '@lucide/svelte':
         specifier: latest
         version: 1.84.0(svelte@5.59.2)
@@ -86,7 +86,7 @@ importers:
     dependencies:
       '@kinovna/plugin-ui':
         specifier: github:Kinovna/kinovna-sdk#master&path:js/plugin-ui
-        version: https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/2b605a1c369dfc7ea257115e9e078db7a678f056#path:js/plugin-ui(@lucide/svelte@1.84.0(svelte@5.59.2))(svelte@5.59.2)
+        version: https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/df9b56db12a29a65b677ca2f0a41b55603124961#path:js/plugin-ui(@lucide/svelte@1.84.0(svelte@5.59.2))(svelte@5.59.2)
       '@lucide/svelte':
         specifier: latest
         version: 1.84.0(svelte@5.59.2)
@@ -120,7 +120,7 @@ importers:
     dependencies:
       '@kinovna/plugin-ui':
         specifier: github:Kinovna/kinovna-sdk#master&path:js/plugin-ui
-        version: https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/2b605a1c369dfc7ea257115e9e078db7a678f056#path:js/plugin-ui(@lucide/svelte@1.84.0(svelte@5.59.2))(svelte@5.59.2)
+        version: https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/df9b56db12a29a65b677ca2f0a41b55603124961#path:js/plugin-ui(@lucide/svelte@1.84.0(svelte@5.59.2))(svelte@5.59.2)
       '@lucide/svelte':
         specifier: latest
         version: 1.84.0(svelte@5.59.2)
@@ -154,7 +154,7 @@ importers:
     dependencies:
       '@kinovna/plugin-ui':
         specifier: github:Kinovna/kinovna-sdk#master&path:js/plugin-ui
-        version: https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/2b605a1c369dfc7ea257115e9e078db7a678f056#path:js/plugin-ui(@lucide/svelte@1.84.0(svelte@5.59.2))(svelte@5.59.2)
+        version: https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/df9b56db12a29a65b677ca2f0a41b55603124961#path:js/plugin-ui(@lucide/svelte@1.84.0(svelte@5.59.2))(svelte@5.59.2)
       '@lucide/svelte':
         specifier: latest
         version: 1.84.0(svelte@5.59.2)
@@ -188,7 +188,7 @@ importers:
     dependencies:
       '@kinovna/plugin-ui':
         specifier: github:Kinovna/kinovna-sdk#master&path:js/plugin-ui
-        version: https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/2b605a1c369dfc7ea257115e9e078db7a678f056#path:js/plugin-ui(@lucide/svelte@1.84.0(svelte@5.59.2))(svelte@5.59.2)
+        version: https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/df9b56db12a29a65b677ca2f0a41b55603124961#path:js/plugin-ui(@lucide/svelte@1.84.0(svelte@5.59.2))(svelte@5.59.2)
       '@lucide/svelte':
         specifier: latest
         version: 1.84.0(svelte@5.59.2)
@@ -222,7 +222,7 @@ importers:
     dependencies:
       '@kinovna/plugin-ui':
         specifier: github:Kinovna/kinovna-sdk#master&path:js/plugin-ui
-        version: https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/2b605a1c369dfc7ea257115e9e078db7a678f056#path:js/plugin-ui(@lucide/svelte@1.84.0(svelte@5.59.2))(svelte@5.59.2)
+        version: https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/df9b56db12a29a65b677ca2f0a41b55603124961#path:js/plugin-ui(@lucide/svelte@1.84.0(svelte@5.59.2))(svelte@5.59.2)
       '@lucide/svelte':
         specifier: latest
         version: 1.84.0(svelte@5.59.2)
@@ -256,7 +256,7 @@ importers:
     dependencies:
       '@kinovna/plugin-ui':
         specifier: github:Kinovna/kinovna-sdk#master&path:js/plugin-ui
-        version: https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/2b605a1c369dfc7ea257115e9e078db7a678f056#path:js/plugin-ui(@lucide/svelte@1.94.0(svelte@5.59.2))(svelte@5.59.2)
+        version: https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/df9b56db12a29a65b677ca2f0a41b55603124961#path:js/plugin-ui(@lucide/svelte@1.94.0(svelte@5.59.2))(svelte@5.59.2)
       '@lucide/svelte':
         specifier: latest
         version: 1.94.0(svelte@5.59.2)
@@ -304,8 +304,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@kinovna/plugin-ui@https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/2b605a1c369dfc7ea257115e9e078db7a678f056#path:js/plugin-ui':
-    resolution: {path: js/plugin-ui, tarball: https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/2b605a1c369dfc7ea257115e9e078db7a678f056}
+  '@kinovna/plugin-ui@https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/df9b56db12a29a65b677ca2f0a41b55603124961#path:js/plugin-ui':
+    resolution: {path: js/plugin-ui, tarball: https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/df9b56db12a29a65b677ca2f0a41b55603124961}
     version: 0.1.0
     peerDependencies:
       '@lucide/svelte': '*'
@@ -859,12 +859,12 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@kinovna/plugin-ui@https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/2b605a1c369dfc7ea257115e9e078db7a678f056#path:js/plugin-ui(@lucide/svelte@1.84.0(svelte@5.59.2))(svelte@5.59.2)':
+  '@kinovna/plugin-ui@https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/df9b56db12a29a65b677ca2f0a41b55603124961#path:js/plugin-ui(@lucide/svelte@1.84.0(svelte@5.59.2))(svelte@5.59.2)':
     dependencies:
       '@lucide/svelte': 1.84.0(svelte@5.59.2)
       svelte: 5.59.2
 
-  '@kinovna/plugin-ui@https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/2b605a1c369dfc7ea257115e9e078db7a678f056#path:js/plugin-ui(@lucide/svelte@1.94.0(svelte@5.59.2))(svelte@5.59.2)':
+  '@kinovna/plugin-ui@https://codeload.github.com/Kinovna/kinovna-sdk/tar.gz/df9b56db12a29a65b677ca2f0a41b55603124961#path:js/plugin-ui(@lucide/svelte@1.94.0(svelte@5.59.2))(svelte@5.59.2)':
     dependencies:
       '@lucide/svelte': 1.94.0(svelte@5.59.2)
       svelte: 5.59.2
