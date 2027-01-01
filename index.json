@@ -611,7 +611,7 @@
     {
       "id": "filemanager",
       "name": "File manager",
-      "description": "Browse storage roots, preview files (text editor, images, media tracks and languages), create folders, rename, move, copy and delete files (also many at once), upload files and folders, extract ZIP, RAR and 7z archives (7-Zip), rename video files by metadata with name templates (release style, Plex/Jellyfin, Sonarr or custom) (library title, or the file name outside the library). Changes only in roots marked as writable; moving a library file updates the title version, deleting it removes the version from the title.",
+      "description": "Browse storage roots, preview files (text editor, images, media tracks and languages), create folders, rename, move, copy and delete files (also many at once), upload files and folders, download files, extract ZIP, RAR and 7z archives (7-Zip), rename video files by metadata with name templates (release style, Plex/Jellyfin, Sonarr or custom) (library title, or the file name outside the library). Changes only in roots marked as writable; moving a library file updates the title version, deleting it removes the version from the title.",
       "author": "Kinovna",
       "homepage": "",
       "permissions": [
@@ -621,6 +621,25 @@
         "network"
       ],
       "versions": [
+        {
+          "version": "1.16.0",
+          "protocol": 1,
+          "notes": "",
+          "platforms": [
+            {
+              "os": "linux",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.16.0/kinovna-plugin-filemanager_1.16.0_linux_x86_64.zip",
+              "sha256": "b48fcc064d6923c6c5bbaf4583472a956f1d53d0985c4f2f046538668c259d69"
+            },
+            {
+              "os": "windows",
+              "arch": "x86_64",
+              "url": "https://github.com/Kinovna/kinovna-plugins/releases/download/filemanager-v1.16.0/kinovna-plugin-filemanager_1.16.0_windows_x86_64.zip",
+              "sha256": "ec34f128dab39cf0c0e8fb3b961cee0dc85243c8a23192cab51a0a52eb6a2d60"
+            }
+          ]
+        },
         {
           "version": "1.15.0",
           "protocol": 1,
