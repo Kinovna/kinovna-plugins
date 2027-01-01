@@ -60,6 +60,7 @@
 	import PathBar from './PathBar.svelte';
 	import ReleaseDialog from './ReleaseDialog.svelte';
 	import Preview from './Preview.svelte';
+	import UploadFoldersDialog from './UploadFoldersDialog.svelte';
 
 	let { kinovna }: { kinovna: Kinovna } = $props();
 
@@ -260,7 +261,7 @@
 
 	// upload: Kinovna sends the data (it continues after leaving the page), the plugin only opens it
 	let fileInput = $state<HTMLInputElement | null>(null);
-	let folderInput = $state<HTMLInputElement | null>(null);
+	let foldersOpen = $state(false);
 	let dragging = $state(false);
 
 	async function upload(items: UploadItem[]) {
@@ -517,9 +518,8 @@
 			{#if editable}
 				<Button size="sm" onclick={() => (newFolderOpen = true)}><FolderPlus size={16} />{t('newFolder')}</Button>
 				<Button size="sm" onclick={() => fileInput?.click()}><Upload size={16} />{t('uploadFiles')}</Button>
-				<Button size="sm" variant="ghost" onclick={() => folderInput?.click()}><FolderUp size={16} />{t('uploadFolder')}</Button>
+				<Button size="sm" variant="ghost" onclick={() => (foldersOpen = true)}><FolderUp size={16} />{t('uploadFolder')}</Button>
 				<input bind:this={fileInput} type="file" multiple hidden onchange={picked} />
-				<input bind:this={folderInput} type="file" webkitdirectory hidden onchange={picked} />
 			{/if}
 			<Button variant="ghost" size="sm" onclick={refresh} aria-label={t('refresh')}>
 				<RefreshCw size={16} class={[loading && 'animate-spin']} />
@@ -689,6 +689,7 @@
 </div>
 
 <NameDialog {t} title={t('newFolder')} label={t('folderName')} submitLabel={t('create')} bind:open={newFolderOpen} onsubmit={createFolder} />
+<UploadFoldersDialog {t} lang={kinovna.context.lang} bind:open={foldersOpen} onsubmit={upload} />
 {#if renaming}
 	<NameDialog {t} title={t('rename')} label={t('newName')} submitLabel={t('save')} initial={renaming.name} bind:open={renameOpen} onsubmit={rename} />
 {/if}

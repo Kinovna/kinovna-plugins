@@ -37,6 +37,18 @@ export async function fromDrop(data: DataTransfer | null): Promise<UploadItem[]>
 	return out;
 }
 
+/** Items by their top-level folder (or file) name. */
+export function groupByTop(items: UploadItem[]): Map<string, UploadItem[]> {
+	const groups = new Map<string, UploadItem[]>();
+	for (const item of items) {
+		const name = item.path.split('/', 1)[0];
+		const group = groups.get(name);
+		if (group) group.push(item);
+		else groups.set(name, [item]);
+	}
+	return groups;
+}
+
 /** Are files being dragged (not text or a link)? */
 export function hasFiles(event: DragEvent): boolean {
 	return event.dataTransfer?.types.includes('Files') ?? false;
