@@ -49,6 +49,11 @@ export function groupByTop(items: UploadItem[]): Map<string, UploadItem[]> {
 	return groups;
 }
 
+/** Drops the picked parent folder from the paths, so its children become top-level. */
+export function stripTop(items: UploadItem[]): UploadItem[] {
+	return items.map(({ file, path }) => ({ file, path: path.slice(path.indexOf('/') + 1) }));
+}
+
 /** Are files being dragged (not text or a link)? */
 export function hasFiles(event: DragEvent): boolean {
 	return event.dataTransfer?.types.includes('Files') ?? false;

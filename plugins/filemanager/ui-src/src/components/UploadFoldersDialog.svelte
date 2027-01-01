@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { Folder, FolderPlus, Upload, X } from '@lucide/svelte';
-	import { SvelteMap } from 'svelte/reactivity';
+	import { File, Folder, FolderPlus, FolderTree, Upload } from '@lucide/svelte';
+	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 	import type { UploadItem } from '../api';
 	import { formatSize } from '../preview';
 	import type { Translate } from '../texts';
-	import { fromDrop, fromInput, groupByTop, hasFiles } from '../upload';
+	import { fromDrop, fromInput, groupByTop, hasFiles, stripTop } from '../upload';
 	import Button from '@kinovna/plugin-ui/Button.svelte';
 	import Modal from '@kinovna/plugin-ui/Modal.svelte';
 
 	/**
-	 * Upload of several folders at once: the system picker takes only one folder, so they are collected
-	 * here (added one by one or dropped together) and sent in one go.
+	 * Upload of several folders at once. The system picker takes only one folder, so either a parent
+	 * folder is picked once and its subfolders are ticked here, or folders are dropped / added one by one.
 	 */
 	let {
 		t,
@@ -25,20 +25,38 @@
 	} = $props();
 
 	/** Top-level name → its files (adding the same name again replaces it). */
-	const chosen = new SvelteMap<string, UploadItem[]>();
-	let items = $derived([...chosen.values()].flat());
-	let input = $state<HTMLInputElement | null>(null);
+	const offered = new SvelteMap<string, UploadItem[]>();
+	const checked = new SvelteSet<string>();
+	let items = $derived([...offered].flatMap(([name, files]) => (checked.has(name) ? files : [])));
+	let allChecked = $derived(offered.size > 0 && checked.size === offered.size);
+	let folderInput = $state<HTMLInputElement | null>(null);
+	let parentInput = $state<HTMLInputElement | null>(null);
 	let dragging = $state(false);
 	/** A large dropped folder takes a while to read. */
 	let reading = $state(false);
 
-	function add(added: UploadItem[]) {
-		for (const [name, files] of groupByTop(added)) chosen.set(name, files);
+	/** Folders added as a whole are ticked; subfolders of a parent wait for the user's choice. */
+	function add(added: UploadItem[], tick: boolean) {
+		for (const [name, files] of groupByTop(added)) {
+			offered.set(name, files);
+			if (tick) checked.add(name);
+			else checked.delete(name);
+		}
 	}
 
-	function picked(event: Event & { currentTarget: HTMLInputElement }) {
-		add(fromInput(event.currentTarget.files));
+	function picked(event: Event & { currentTarget: HTMLInputElement }, parent: boolean) {
+		const files = fromInput(event.currentTarget.files);
+		add(parent ? stripTop(files) : files, !parent);
 		event.currentTarget.value = '';
+	}
+
+	function toggle(name: string) {
+		if (!checked.delete(name)) checked.add(name);
+	}
+
+	function toggleAll() {
+		if (allChecked) checked.clear();
+		else for (const name of offered.keys()) checked.add(name);
 	}
 
 	function ondragover(event: DragEvent) {
@@ -53,7 +71,7 @@
 		dragging = false;
 		reading = true;
 		try {
-			add(await fromDrop(event.dataTransfer));
+			add(await fromDrop(event.dataTransfer), true);
 		} finally {
 			reading = false;
 		}
@@ -62,11 +80,14 @@
 	async function submit() {
 		const all = items;
 		open = false;
-		chosen.clear();
+		offered.clear();
+		checked.clear();
 		await onsubmit(all);
 	}
 
 	const total = (files: UploadItem[]) => formatSize(files.reduce((sum, i) => sum + i.file.size, 0), lang);
+	/** A loose file of a parent folder has no folder in its path. */
+	const isFile = (name: string, files: UploadItem[]) => files.length === 1 && files[0].path === name;
 </script>
 
 <Modal title={t('uploadFolder')} bind:open closeLabel={t('cancel')}>
@@ -80,21 +101,34 @@
 		{ondrop}
 	>
 		<p class="text-sm text-muted">{reading ? t('loading') : t('uploadFoldersHint')}</p>
-		{#if chosen.size > 0}
+		<div class="flex flex-wrap gap-2">
+			<Button size="sm" onclick={() => parentInput?.click()}><FolderTree size={14} />{t('pickFromParent')}</Button>
+			<Button size="sm" variant="ghost" onclick={() => folderInput?.click()}><FolderPlus size={14} />{t('addFolder')}</Button>
+		</div>
+		{#if offered.size > 0}
+			<label class="flex items-center gap-2 px-3 text-xs text-muted">
+				<input type="checkbox" class="accent-accent" checked={allChecked} onchange={toggleAll} />{t('selectAll')}
+				<span class="ml-auto">{t('selected', { count: String(checked.size) })}</span>
+			</label>
 			<ul class="max-h-64 overflow-y-auto rounded-lg border border-line">
-				{#each chosen as [name, files] (name)}
-					<li class="flex min-w-0 items-center gap-2 px-3 py-1.5 text-sm">
-						<Folder size={16} class="shrink-0 text-accent" /><span class="truncate">{name}</span>
-						<span class="ml-auto shrink-0 text-xs text-faint tabular-nums">{t('folderFiles', { count: String(files.length) })} · {total(files)}</span>
-						<Button variant="ghost" size="sm" aria-label={t('removeFromList', { name })} onclick={() => chosen.delete(name)}><X size={14} /></Button>
+				{#each offered as [name, files] (name)}
+					<li>
+						<label class="flex min-w-0 cursor-pointer items-center gap-2 px-3 py-1.5 text-sm hover:bg-surface-2">
+							<input type="checkbox" class="accent-accent" checked={checked.has(name)} onchange={() => toggle(name)} />
+							{#if isFile(name, files)}
+								<File size={16} class="shrink-0 text-faint" /><span class="truncate">{name}</span>
+								<span class="ml-auto shrink-0 text-xs text-faint tabular-nums">{total(files)}</span>
+							{:else}
+								<Folder size={16} class="shrink-0 text-accent" /><span class="truncate">{name}</span>
+								<span class="ml-auto shrink-0 text-xs text-faint tabular-nums">{t('folderFiles', { count: String(files.length) })} · {total(files)}</span>
+							{/if}
+						</label>
 					</li>
 				{/each}
 			</ul>
 		{/if}
-		<div class="self-start">
-			<Button size="sm" onclick={() => input?.click()}><FolderPlus size={14} />{t('addFolder')}</Button>
-		</div>
-		<input bind:this={input} type="file" webkitdirectory hidden onchange={picked} />
+		<input bind:this={parentInput} type="file" webkitdirectory hidden onchange={(e) => picked(e, true)} />
+		<input bind:this={folderInput} type="file" webkitdirectory hidden onchange={(e) => picked(e, false)} />
 	</div>
 	{#snippet actions()}
 		<Button variant="ghost" onclick={() => (open = false)}>{t('cancel')}</Button>
